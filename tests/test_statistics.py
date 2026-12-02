@@ -42,10 +42,10 @@ class DatasetTests(unittest.TestCase):
         import match_statistics as stats
         import build
         data = stats.collect(build.VAULT, build.REPO/'content/published-legacy.json')
-        self.assertEqual(data['summary']['events'],238, 'Published population plus Landfall; audited alias must not count twice')
-        self.assertEqual(data['summary']['event_urls'],239)
-        self.assertEqual(data['summary']['records'],878)
-        self.assertEqual(data['summary']['matches'],875)
+        self.assertEqual(data['summary']['events'],240, 'Published population plus three audited events; alias must not count twice')
+        self.assertEqual(data['summary']['event_urls'],241)
+        self.assertEqual(data['summary']['records'],888)
+        self.assertEqual(data['summary']['matches'],885)
         self.assertEqual(data['summary']['segments'],3)
         self.assertEqual(data['summary']['duplicates_removed'],3)
         self.assertEqual(data['rankings']['worst'][0]['rating'],36)
@@ -58,12 +58,12 @@ class DatasetTests(unittest.TestCase):
         import json
         import statistics
         data = stats.collect(build.VAULT, build.REPO / 'content/published-legacy.json')
-        self.assertEqual(data['summary']['events'], 238)
-        self.assertEqual(data['summary']['records'], 878)
-        self.assertEqual(data['summary']['rated'], 866)
-        self.assertEqual(data['summary']['timed'], 861)
-        self.assertEqual(data['summary']['duration_status'], {'valid':861,'zero':7,'invalid':1,'missing':6})
-        self.assertEqual(len({(r['event'],r['number']) for r in data['records']}), 878)
+        self.assertEqual(data['summary']['events'], 240)
+        self.assertEqual(data['summary']['records'], 888)
+        self.assertEqual(data['summary']['rated'], 876)
+        self.assertEqual(data['summary']['timed'], 871)
+        self.assertEqual(data['summary']['duration_status'], {'valid':871,'zero':7,'invalid':1,'missing':6})
+        self.assertEqual(len({(r['event'],r['number']) for r in data['records']}), 888)
         matches = [r for r in data['records'] if r['kind']=='match']
         ratings = [r['rating'] for r in matches if r['rating'] is not None]
         seconds = [r['seconds'] for r in matches if r['seconds'] is not None]
@@ -93,7 +93,7 @@ class RenderingTests(unittest.TestCase):
             self.assertEqual(len(soup.select('tbody tr')),25)
             self.assertEqual(len(soup.select('.table-scroll[tabindex="0"][role="region"]')),1)
             self.assertFalse(soup.select('a a'))
-            self.assertIn('875', soup.get_text())
+            self.assertEqual(soup.select_one('.statistics-card dd').text, '885')
             self.assertIn('gesicherte veröffentlichte Archivstand', soup.get_text())
             self.assertIn('108:108', soup.get_text())
             for anchor in soup.select('main a[href]'):

@@ -6,10 +6,10 @@ Standalone Python-generated wrestling archive. The redesign preserves the publis
 238 original event records, 269 wrestler records, 4 championships and all original page URLs.
 These are the verified release counts, not hard-coded homepage counters.
 
-The approved Landfall update adds exactly one event (239 published event URLs,
-238 canonical statistical events, 875 matches and 3 separately counted segments).
-No unvalidated historical reimports, profile/PWI recalculations, title-history
-changes or regenerated charts are part of this scoped release.
+The scoped release through Halloween Nightmare 2019 includes 241 published event
+URLs, 240 canonical statistical events, 885 matches and 3 separately counted
+segments. Since Landfall it adds Tuesday Night Action #297 and Halloween Nightmare
+(ten matches); it also updates the four independently checked title outcomes.
 
 ## Build
 
@@ -33,16 +33,19 @@ vault write is restoration of a validated event-video embed in its matching note
 the exact verified publication at `d6ed6944fe2816f8b4ae92ccdd8f6275ac3bc27d`.
 It contains historical HTML/data/statistics and image/video hashes, reproducibly
 extracted by `tools/freeze_published_release.py` from Git, **never from dirty docs**.
-Its SHA-256 and the sole newly approved Landfall source-note SHA-256 are pinned.
-Builds preserve old pages verbatim, regenerate indexes/home/statistics from these
-maintained sources and reject modified published assets or unexpected routes.
+Its SHA-256 and the three audited incremental event-note SHA-256s are pinned.
+Builds preserve old detail pages verbatim except for the latest verified title data
+on four belt and seven wrestler pages. Home, the event index and statistics are
+regenerated from the scoped sources; published assets and routes are protected.
 They do not ingest unrelated newly regenerated vault records. `full_pipeline_preview`
 is retained for future source-repair work, not called by the release entrypoint.
 Further updates require explicit source review; do not merely update the pins.
 
 This is the owner-approved bounded publication, not a repair or validation of the
-full upstream pipeline. The conflicting 1982 imports and 23.07.1982 uncertainty
-remain separate repair work. Original results/URLs/reigns remain exactly as published.
+full upstream pipeline. The conflicting 1982 imports remain unresolved (including
+23.07.1982 and the Billy Fender–Golden Grappler rating on 28.05.1982). They affect
+the corrected Sync-based PWI population, so the website's historical PWI and home
+preview remain pinned. Its match-statistics population is separate from PWI.
 
 ## Videos
 
@@ -108,6 +111,9 @@ python3 tools/browser_audit.py after --strict
 # Requires the pre-redesign snapshot, retained in the release evidence archive:
 python3 tools/verify_integrity.py --baseline evidence/redesign/baseline-tracked.json
 python3 tools/verify_statistics.py
+python3 tools/verify_halloween_sources.py  # also requires openpyxl
+# ../before-docs is docs/ extracted from the exact published Landfall SHA via git archive
+python3 tools/verify_halloween_scope.py ../before-docs
 python3 tools/browser_statistics.py after
 python3 tools/browser_home_promo.py after
 ```
@@ -118,13 +124,14 @@ It saves screenshots, overflow/image/error measurements and keyboard-scroll evid
 The integrity gate compares every pre-existing detail-page link, media reference,
 match, table value and text (excluding Markdown table separators), all original image
 hashes and JSON records. The original baseline is retained; exact source-derived
-exceptions allow only the homepage, event index, new Landfall page and four
-statistics pages/data. Mutation tests reject altered historic/new results, JSON,
-images, videos and unexpected URLs. Vault inputs are compared to the scoped
-release preflight (`evidence/tna296/vault-before.json`); unrelated upstream work
-predates that checkpoint. Reports, volatile editor workspace and the three explicitly
-listed concurrently edited Creative documents are not website inputs; the raw
-checkpoint and observed Creative-only delta remain archived, not rebaselined.
+exceptions cover the homepage, event index, three bounded event additions, four
+statistics pages/data and the audited title/profile subset. The independent scope
+gate checks all other output bytes against the Landfall publication, plus untouched
+rows, links, media, scripts, the promo and the frozen PWI preview. Mutation tests
+reject altered approved values and unexpected routes. Vault inputs are compared to
+the new release preflight (`evidence/halloween2019/vault-before.json`); the older
+Landfall checkpoint remains separate. Reports and volatile editor workspace are not
+website inputs; the scoped build never writes to the vault.
 
 Some pre-existing wrestler image references and wiki targets have no published file.
 They are inventoried separately from **new** regressions; never fill missing canon
@@ -137,5 +144,5 @@ workflow. Commit maintained sources plus generated output, push `main`, wait for
 **exact commit SHA** workflow to succeed, then compare live HTML/CSS/images byte-for-byte
 with local output. Local build success alone is not deployment evidence.
 
-Rollback via an explicit revert of the redesign commit, followed by the same Pages
+Rollback via an explicit revert of the release commit, followed by the same Pages
 and live-byte verification. No vault changes are needed for deployment or rollback.

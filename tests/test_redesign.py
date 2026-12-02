@@ -73,7 +73,8 @@ class HomepageTests(unittest.TestCase):
         self.assertEqual(len(soup.select('.stat-item')), 3)
         self.assertEqual(len(soup.select('.champion-card')), len(champs))
         self.assertIn(events[0]['title'], soup.get_text())
-        self.assertIn('Ox Hemlock', soup.select_one('.champions-panel').get_text())
+        self.assertEqual([x.get_text(strip=True) for x in soup.select('.champion-name')],
+                         ['Lex Rider', 'Pete Dunne', 'WALTER', 'Masked Lucha Alliance'])
         self.assertTrue(soup.select('.ranking-preview tr'))
         self.assertFalse(soup.select('a a'))
         self.assertEqual(soup.select_one('.nav-links a[aria-current]')['href'], '/pwa-website/')

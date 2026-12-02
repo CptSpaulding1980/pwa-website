@@ -5,7 +5,7 @@ import threading
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_audit import Handler
+from browser_audit import Handler, keyboard_scroll
 
 ROOT=Path(__file__).resolve().parents[1]
 ROUTES=['top','worst','longest','shortest']
@@ -56,14 +56,13 @@ def run(label,base=None):
                 assert page.evaluate('document.activeElement.id')=='main-content'
                 page.screenshot(path=str(out/f'{kind}-{width}.png'),full_page=False)
                 region=page.locator('.table-scroll')
+                page.bring_to_front()
                 region.scroll_into_view_if_needed()
                 region.focus()
                 assert region.get_attribute('role')=='region' and region.get_attribute('tabindex')=='0'
                 scrollable=region.evaluate('(x)=>x.scrollWidth>x.clientWidth')
                 if scrollable:
-                    page.keyboard.press('ArrowRight')
-                    page.wait_for_timeout(100)
-                    assert region.evaluate('(x)=>x.scrollLeft')>0
+                    assert keyboard_scroll(page,region)>0, (kind, width)
                 page.screenshot(path=str(out/f'{kind}-{width}-table.png'),full_page=False)
                 region.evaluate('(x)=>x.scrollLeft=0')
                 assert not failures,failures  # Statistics pages themselves must be clean.

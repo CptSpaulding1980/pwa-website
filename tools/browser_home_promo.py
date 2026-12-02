@@ -69,10 +69,11 @@ def run(label, base_url=None):
                 page.wait_for_function('document.querySelector("video").currentTime > 0.1 && document.querySelector("video").currentTime < 3')
                 loop_time = video.evaluate('(v)=>v.currentTime')
                 page.emulate_media(reduced_motion='no-preference')
-                page.wait_for_function('!matchMedia("(prefers-reduced-motion: reduce)").matches && !document.querySelector("video").paused')
-                page.wait_for_timeout(100)
+                # The media-query value changes before its change listener runs.
+                # Wait until the listener actually restored autoplay before toggling back.
+                page.wait_for_function('!matchMedia("(prefers-reduced-motion: reduce)").matches && document.querySelector("video").autoplay && !document.querySelector("video").paused', polling=50)
                 page.emulate_media(reduced_motion='reduce')
-                page.wait_for_function('document.querySelector("video").paused')
+                page.wait_for_function('matchMedia("(prefers-reduced-motion: reduce)").matches && !document.querySelector("video").autoplay && document.querySelector("video").paused', polling=50)
                 expect(button).to_have_text('Promo fortsetzen')
                 if width in [375, 1440] and not reduced:
                     page.screenshot(path=str(out / f'home-{width}.png'), full_page=True)

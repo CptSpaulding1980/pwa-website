@@ -6,16 +6,44 @@ import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ['', 'events/2019-10-08-pwa-tuesday-night-action-296-landfall/', 'events/2019-03-17-pwa-clash-of-honor-xii/', 'events/', 'events/2019-10-03-pwa-power-hour-31/', 'wrestlers/', 'wrestlers/ox-hemlock/', 'championships/', 'championships/pwa-world-heavyweight-championship/', 'rankings/pwi-500/', 'rankings/top-25-matches/', 'rankings/worst-25-matches/']
+PAGES = ['', 'events/2019-10-15-pwa-tuesday-night-action-297-you-can-call-mal-al/',
+         'events/2019-10-19-pwa-halloween-nightmare-2019/', 'events/2019-10-08-pwa-tuesday-night-action-296-landfall/',
+         'events/2019-03-17-pwa-clash-of-honor-xii/', 'events/', 'events/2019-10-03-pwa-power-hour-31/',
+         'wrestlers/', 'wrestlers/ox-hemlock/', 'championships/', 'championships/pwa-world-heavyweight-championship/',
+         'rankings/pwi-500/', 'rankings/top-25-matches/', 'rankings/worst-25-matches/']
 
 class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         return str(ROOT / 'docs' / unquote(path.split('?', 1)[0]).removeprefix('/pwa-website/'))
     def log_message(self, *args):
         pass
+    def copyfile(self, source, outputfile):
+        # Closing/navigating a page cancels its in-flight media request.
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+def keyboard_scroll(page, region):
+    """Use native keyboard scrolling; allow focus/scroll activation to settle."""
+    page.bring_to_front()
+    region.scroll_into_view_if_needed()
+    region.focus()
+    assert region.evaluate('el=>el===document.activeElement')
+    # Headless browsers may consume the first arrow while settling native focus.
+    # The check still requires a genuine keyboard-triggered horizontal offset.
+    for _ in range(3):
+        page.keyboard.press('ArrowRight')
+        try:
+            page.wait_for_function('(el)=>el.scrollLeft>0', arg=region.element_handle(), polling=50, timeout=800)
+            break
+        except PlaywrightTimeout:
+            pass
+    return region.evaluate('el=>el.scrollLeft')
 
 
 def run(label, strict=False, base_url=None):
@@ -33,6 +61,14 @@ def run(label, strict=False, base_url=None):
                 page.on('pageerror', lambda e: errors.append(str(e)))
                 page.on('console', lambda message: errors.append(message.text) if message.type == 'error' else None)
                 response = page.goto((base_url or f'http://127.0.0.1:{server.server_port}/pwa-website/') + route, wait_until='networkidle')
+                # Trigger native loading before validating below-fold archive posters.
+                for image in page.locator('img[loading="lazy"]').all():
+                    image.scroll_into_view_if_needed()
+                    try:
+                        page.wait_for_function('(img)=>img.complete', arg=image.element_handle(), polling=50, timeout=2500)
+                    except PlaywrightTimeout:
+                        pass  # The existing natural-width check reports incomplete media.
+                page.evaluate('window.scrollTo(0,0)')
                 data = page.evaluate('''() => ({width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
                   headings: [...document.querySelectorAll('h1')].map(x=>x.textContent),
                   headers: document.querySelectorAll('.site-header').length,
@@ -57,10 +93,7 @@ def run(label, strict=False, base_url=None):
                 # Exercise keyboard focus and horizontal scrolling, not just CSS dimensions.
                 for region in page.locator('.table-scroll').all():
                     if region.evaluate('(x)=>x.scrollWidth>x.clientWidth'):
-                        region.focus()
-                        page.keyboard.press('ArrowRight')
-                        page.wait_for_timeout(70)
-                        data.setdefault('keyboardScroll', []).append(region.evaluate('(x)=>x.scrollLeft'))
+                        data.setdefault('keyboardScroll', []).append(keyboard_scroll(page,region))
                 records.append(data)
                 page.close()
         browser.close()

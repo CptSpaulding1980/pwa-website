@@ -1,4 +1,4 @@
-"""Exact additive Landfall expectation, never a replacement archive baseline."""
+"""Exact event/title deltas, never a replacement archive baseline."""
 from pathlib import Path
 import sys
 import tempfile
@@ -6,7 +6,8 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import build
-from scoped_refresh import render, SLUG, snapshot
+from scoped_refresh import EVENTS, event_route, render, snapshot
+from scoped_titles import changed_routes
 from content_audit import inventory
 
 
@@ -19,7 +20,7 @@ def expectation():
         with patch.object(build,'DOCS',root):
             render(root)
         captured = inventory(root)
-        routes = ['index.html','events/index.html','events/'+SLUG+'/index.html']
-        return dict(slug=SLUG, data=captured['data']['events.json'],
+        routes = {'index.html','events/index.html', *(event_route(e) for e in EVENTS)} | changed_routes()
+        return dict(data=captured['data']['events.json'],
                     videos={route:digest for route,digest in snapshot()['assets'].items() if route.startswith('video/')},
-                    pages={route:captured['pages'][route] for route in routes})
+                    pages={route:captured['pages'][route] for route in sorted(routes)})

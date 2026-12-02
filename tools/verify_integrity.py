@@ -116,6 +116,7 @@ def link_health(root):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--baseline', default='evidence/redesign/baseline-tracked.json')
+    parser.add_argument('--vault-before', default='evidence/halloween2019/vault-before.json', type=Path)
     args = parser.parse_args()
     baseline = json.loads(Path(args.baseline).read_text())
     current = inventory(ROOT / 'docs')
@@ -140,7 +141,7 @@ def main():
     # original redesign snapshot on disk, and compare to the release preflight
     # after upstream pipeline/Creative work. Reports and editor state are outside
     # website inputs. Published data still pass the original archive gate above.
-    before = json.loads((ROOT / 'evidence/tna296/vault-before.json').read_text())
+    before = json.loads(args.vault_before.read_text())
     after = {str(p.relative_to(vault)): hashlib.sha256(p.read_bytes()).hexdigest() for p in vault.rglob('*') if p.is_file() and 'Reports' not in p.relative_to(vault).parts and p.relative_to(vault).as_posix() != '.obsidian/workspace.json'}
     # Independently edited Creative documents are explicitly outside this website
     # release and are never consumed by either renderer. Keep the raw checkpoint

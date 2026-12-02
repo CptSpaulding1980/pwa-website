@@ -1,4 +1,6 @@
 """Regression tests for exact vault video mapping and real generated players."""
+import hashlib
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,7 +10,6 @@ from bs4 import BeautifulSoup
 from event_media import discover, ensure_note_embed, homepage_player
 
 ROOT = Path(__file__).resolve().parents[1]
-VAULT = Path('/Volumes/SSD_4TB/nextcloud/app/data/hendrik/files/Obsidian/PWA')
 EVENT = '2019-03-17-pwa-clash-of-honor-xii'
 
 
@@ -50,8 +51,14 @@ class VideoTests(unittest.TestCase):
         self.assertIn('prefers-reduced-motion: reduce', html)
 
     def test_generated_players_and_sources(self):
-        note = (VAULT / 'Events' / '2019-03-17 - PWA Clash of Honor XII.md').read_text()
-        self.assertIn('![[PWA Clash of Honor XII - Rick Banner vs. UK Kid.mp4]]', note)
+        # Scoped releases read the already published player, not the volatile
+        # upstream note. The annotation path is tested separately above.
+        from scoped_refresh import snapshot
+        protected = snapshot()
+        event_page = ROOT / 'docs/events' / EVENT / 'index.html'
+        relative = event_page.relative_to(ROOT / 'docs').as_posix()
+        self.assertEqual(event_page.read_bytes(), protected['pages'][relative].encode())
+        original_home = subprocess.check_output(['git', 'show', protected['base_sha'] + ':docs/index.html'], cwd=ROOT)
         for page, expected in [(ROOT / 'docs/index.html', 'pwa-homepage.mp4'),
                                (ROOT / 'docs/events' / EVENT / 'index.html',
                                 '2019-03-17-pwa-clash-of-honor-xii-rick-banner-vs-uk-kid.mp4')]:
@@ -59,6 +66,8 @@ class VideoTests(unittest.TestCase):
             players = soup.select('video[aria-label]')
             self.assertEqual(len(players), 1, page)
             if page == ROOT / 'docs/index.html':
+                original_promo = BeautifulSoup(original_home.decode(), 'html.parser').select_one('.home-promo')
+                self.assertEqual(soup.select_one('.home-promo'), original_promo)
                 for attribute in ['autoplay', 'loop', 'muted', 'playsinline']:
                     self.assertTrue(players[0].has_attr(attribute), attribute)
                 self.assertFalse(players[0].has_attr('controls'))
@@ -73,6 +82,7 @@ class VideoTests(unittest.TestCase):
             self.assertEqual(source['src'], '/pwa-website/video/' + expected)
             media = ROOT / 'docs/video' / expected
             self.assertTrue(media.is_file())
+            self.assertEqual(hashlib.sha256(media.read_bytes()).hexdigest(), protected['assets']['video/' + expected])
             self.assertLess(media.stat().st_size, 100_000_000)
             self.assertGreater(media.stat().st_size, 1_000_000)
 
