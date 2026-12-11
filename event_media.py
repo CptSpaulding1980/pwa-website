@@ -108,9 +108,13 @@ def event_player(source, date, docs, prefix):
 
 
 def homepage_player(source, docs, prefix):
+    target = docs / 'video' / 'pwa-homepage.mp4'
+    # A sync client may only hold an online-only placeholder of the source. The
+    # already published copy carries the same pinned hash, so it is equivalent.
+    if not source.is_file() and target.is_file() and digest(target) == KNOWN_HOME_SOURCE:
+        source = target
     if digest(source) != KNOWN_HOME_SOURCE:
         raise ValueError('Nextcloud fileid 449397 source changed; review before publication')
-    target = docs / 'video' / 'pwa-homepage.mp4'
     if not target.is_file() or digest(target) != KNOWN_HOME_SOURCE:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
