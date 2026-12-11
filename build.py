@@ -9,10 +9,11 @@ from datetime import datetime
 from event_media import discover, ensure_note_embed, event_player, homepage_player
 
 REPO = Path(__file__).resolve().parent
-VAULT = Path("/Volumes/SSD_4TB/nextcloud/app/data/hendrik/files/Obsidian/PWA")
+NEXTCLOUD_FILES = Path(os.environ.get("PWA_NEXTCLOUD_FILES", "/Volumes/SSD_4TB/nextcloud/app/data/hendrik/files"))
+VAULT = NEXTCLOUD_FILES / "Obsidian/PWA"
 DOCS = REPO / "docs"
 PREFIX = "/pwa-website"
-HOME_VIDEO = Path('/Volumes/SSD_4TB/nextcloud/app/data/hendrik/files/Videos/ElevenLabs_video_seedance-2-5_A dynamic, high_2026-10-28T21_12_00.mp4')  # Nextcloud fileid 449397, explicitly identified by Hendrik.
+HOME_VIDEO = NEXTCLOUD_FILES / ('Videos/ElevenLabs_video_seedance-2-5_A dynamic, high_2026-10-28T21_12_00.mp4')  # Nextcloud fileid 449397, explicitly identified by Hendrik.
 
 # Exact source-audited exceptions only; never infer identities from filenames.
 from urllib.parse import quote
