@@ -708,11 +708,18 @@ def main():
     build_release()
 
 
+def publish_styles():
+    """Keep both builds self-contained, including the promo still and fallback font."""
+    target = DOCS / 'styles'
+    target.mkdir(parents=True, exist_ok=True)
+    for name in ('main.css', 'ringside.webp', 'anton.ttf', 'anton-LICENSE.txt'):
+        shutil.copy2(REPO / 'assets' / 'styles' / name, target / name)
+
+
 def full_pipeline_preview():
     """Unscoped generator retained for future reconciled-source development only."""
     print("=== PWA Data Pipeline ===")
-    (DOCS / 'styles').mkdir(parents=True, exist_ok=True)
-    shutil.copy2(REPO / 'assets' / 'styles' / 'main.css', DOCS / 'styles' / 'main.css')
+    publish_styles()
 
     print("Copying images...")
     copy_images()

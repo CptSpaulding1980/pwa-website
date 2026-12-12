@@ -171,7 +171,6 @@ def render(root):
 
 def build_release():
     import build
-    import shutil
     frozen = snapshot()
     # Never overwrite published-only media with unreviewed regenerated charts.
     for route, digest in frozen['assets'].items():
@@ -182,8 +181,7 @@ def build_release():
     extra = {p.relative_to(build.DOCS).as_posix() for p in build.DOCS.rglob('*.html')} - approved
     if extra:
         raise ValueError('Unapproved generated routes must be archived outside docs: '+str(sorted(extra)))
-    (build.DOCS/'styles').mkdir(parents=True,exist_ok=True)
-    shutil.copy2(ROOT/'assets/styles/main.css',build.DOCS/'styles/main.css')
+    build.publish_styles()
     data = render(build.DOCS)
     print('Scoped release through Halloween Nightmare:', {key:len(value) for key,value in data.items()})
     print('Archived history, PWI and media preserved; only audited event and title deltas.')

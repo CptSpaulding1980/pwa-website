@@ -144,6 +144,7 @@ Dein Browser unterstützt kein HTML5-Video.
     update();
   };
   video.muted = true;
+  video.addEventListener('playing', () => video.classList.add('has-played'), {once: true});
   video.addEventListener('play', update);
   video.addEventListener('pause', update);
   button.addEventListener('click', () => {

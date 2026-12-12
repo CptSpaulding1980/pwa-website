@@ -45,11 +45,21 @@ def homepage(events, wrestlers, champs, docs, prefix, video=''):
                 p=prefix, s=event['slug'], img=escape(posters[0].name, quote=True), t=escape(event['title']), date=display_date(event['date']), venue=escape(event['venue']), n=event['match_count'])
             break
     stats = ''.join('<a class="stat-item" href="{p}/{route}/"><strong>{n}</strong><span>{label} <span aria-hidden="true">↗</span></span></a>'.format(p=prefix, route=route, n=n, label=label) for route, n, label in [('events',len(events),'Events'), ('wrestlers',len(wrestlers),'Wrestler'), ('championships',len(champs),'Championships')])
-    latest_date = display_date(latest[0]['date']) if latest else '–'
-    return '''<section class="home-intro"><div><span class="eyebrow">Die parallele Wrestling-Welt</span><h1>Harte Matches.<br><span>Klare Fakten.</span></h1><p>Von den Anfängen im NAWA-Territorium über die Underground-Ära bis zur Renaissance: das PWA-Archiv auf einen Blick.</p></div><div class="archive-status"><span class="status-dot"></span> Letzter Eventstand<strong>{latest_date}</strong><a href="{p}/events/">Zum Eventarchiv ↗</a></div></section>
-{video}
-<div class="stats-strip">{stats}</div>
+    headline = '<h1>PWA Wrestling</h1>'
+    if latest:
+        show = latest[0]
+        title = re.sub(r'^PWA\s+', '', show['title'])
+        title = re.sub(r'\s+' + re.escape(show['date'][:4]) + r'$', '', title) or show['title']
+        count = show['match_count']
+        label = '1 Match' if count == 1 else f'{count} Matches'
+        size = 'long-title' if len(title) > 24 or max(map(len, title.split()), default=0) > 10 else ''
+        headline = f'''<span class="eyebrow">Zuletzt im Archiv</span>
+<h1 class="{size}">{escape(title)}</h1>
+<p class="archive-status"><strong>{display_date(show['date'])}</strong> / {escape(show['venue'])}</p>
+<a class="button" href="{prefix}/events/{escape(show['slug'])}/">{label} ansehen ›</a>'''
+    return '''<section class="home-intro"><div class="show-copy">{headline}</div>{video}</section>
+<div class="stats-strip">{stats}<a href="{p}/events/">Zum Eventarchiv ›</a></div>
 <div class="magazine-grid"><section class="panel latest-panel"><div class="section-heading"><h2>Die letzten Events</h2><a href="{p}/events/">Alle Events ↗</a></div><div class="event-list">{events}</div></section>
-<aside class="panel ranking-panel"><span class="eyebrow">PWI Power Ranking</span><h2>Die Top 5</h2><div class="ranking-preview"><table><thead><tr><th scope="col">#</th><th scope="col">Wrestler</th><th scope="col">Pts</th></tr></thead><tbody>{ranks}</tbody></table></div><a class="button" href="{p}/rankings/pwi-500/">Komplettes Ranking ↗</a><div class="stat-links"><a href="{p}/rankings/top-25-matches/">Statistiken ↗</a><a href="{p}/rankings/worst-25-matches/">Worst 25 Matches ↗</a></div></aside></div>
+<aside class="panel ranking-panel"><div class="section-heading"><h2>PWI Power Ranking</h2><span>Top 5</span></div><div class="ranking-preview"><table><thead><tr><th scope="col">#</th><th scope="col">Wrestler</th><th scope="col">Pts</th></tr></thead><tbody>{ranks}</tbody></table></div><a class="button" href="{p}/rankings/pwi-500/">Komplettes Ranking ↗</a><div class="stat-links"><a href="{p}/rankings/top-25-matches/">Statistiken ↗</a><a href="{p}/rankings/worst-25-matches/">Worst 25 Matches ↗</a></div></aside></div>
 <section class="panel champions-panel"><div class="section-heading"><div><span class="eyebrow">Titelträger laut Archiv</span><h2>Die Champions</h2></div><a href="{p}/championships/">Alle Titelhistorien ↗</a></div><div class="champion-grid">{champions}</div></section>
-{feature}'''.format(p=prefix, latest_date=latest_date, video=video, stats=stats, events=''.join(events_html), ranks=''.join(rank_rows), champions=''.join(champions_html), feature=feature)
+{feature}'''.format(p=prefix, headline=headline, video=video, stats=stats, events=''.join(events_html), ranks=''.join(rank_rows), champions=''.join(champions_html), feature=feature)
