@@ -67,6 +67,11 @@ class VideoTests(unittest.TestCase):
             self.assertEqual(len(players), 1, page)
             if page == ROOT / 'docs/index.html':
                 original_promo = BeautifulSoup(original_home.decode(), 'html.parser').select_one('.home-promo')
+                self.assertEqual(players[0].get('poster'), '/pwa-website/styles/ringside.webp')
+                self.assertEqual([s['src'] for s in players[0].select('source')],
+                                 ['/pwa-website/video/pwa-homepage.mp4', '/pwa-website/video/pwa-homepage.webm'])
+                original_promo.video['poster'] = '/pwa-website/styles/ringside.webp'
+                original_promo.video.source.insert_after('\n', BeautifulSoup('<source src="/pwa-website/video/pwa-homepage.webm" type="video/webm">', 'html.parser').source)
                 self.assertEqual(soup.select_one('.home-promo'), original_promo)
                 for attribute in ['autoplay', 'loop', 'muted', 'playsinline']:
                     self.assertTrue(players[0].has_attr(attribute), attribute)
@@ -77,7 +82,7 @@ class VideoTests(unittest.TestCase):
                 self.assertEqual(players[0]['preload'], 'metadata')
                 self.assertFalse(players[0].has_attr('autoplay'))
                 self.assertFalse(players[0].has_attr('loop'))
-            self.assertIsNone(players[0].get('poster'))
+                self.assertIsNone(players[0].get('poster'))
             source = players[0].select_one('source[type="video/mp4"]')
             self.assertEqual(source['src'], '/pwa-website/video/' + expected)
             media = ROOT / 'docs/video' / expected

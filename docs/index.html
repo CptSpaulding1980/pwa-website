@@ -23,8 +23,9 @@
 <h1 class="">Halloween Nightmare</h1>
 <p class="archive-status"><strong>19.10.19</strong> / PWA Capcom Arena</p>
 <a class="button" href="/pwa-website/events/2019-10-19-pwa-halloween-nightmare-2019/">7 Matches ansehen ›</a></div><div class="home-promo">
-<video id="home-promo-video" autoplay loop muted playsinline preload="metadata" aria-label="PWA – stummer Promo-Loop">
+<video id="home-promo-video" poster="/pwa-website/styles/ringside.webp" autoplay loop muted playsinline preload="metadata" aria-label="PWA – stummer Promo-Loop">
 <source src="/pwa-website/video/pwa-homepage.mp4" type="video/mp4">
+<source src="/pwa-website/video/pwa-homepage.webm" type="video/webm">
 Dein Browser unterstützt kein HTML5-Video.
 </video>
 <button class="home-promo-toggle" type="button" aria-controls="home-promo-video" hidden>Promo pausieren</button>
@@ -45,7 +46,8 @@ Dein Browser unterstützt kein HTML5-Video.
     update();
   };
   video.muted = true;
-  video.addEventListener('playing', () => video.classList.add('has-played'), {once: true});
+  // Keep the video visible while older cached stylesheets are still in use.
+  video.classList.add('has-played');
   video.addEventListener('play', update);
   video.addEventListener('pause', update);
   button.addEventListener('click', () => {

@@ -9,6 +9,7 @@ import tempfile
 from urllib.parse import quote
 
 MAX_GITHUB_BYTES = 100_000_000
+HOME_WEBM_SHA256 = '885496f099b0228d8855a1b8d0bf14971444c8c49698166dedfbbae37fc279d3'
 VIDEO_SUFFIXES = {'.mp4'}  # Browsers on GitHub Pages need an MP4 source.
 KNOWN_EVENT_SOURCE = '927f803cbcf9e19b30e414119d2e1396e462793fcae23ebebd289f018ea4a82a'
 KNOWN_EVENT_PUBLICATION = 'c8d81b1e01236eea8fcba9cfb48f208f4b255e0c8804302e690590c4aef436d4'
@@ -120,10 +121,19 @@ def homepage_player(source, docs, prefix):
         shutil.copy2(source, target)
     if target.stat().st_size >= MAX_GITHUB_BYTES:
         raise ValueError('Homepage video exceeds GitHub file limit')
+    fallback = Path(__file__).parent / 'assets' / 'pwa-homepage.webm'
+    if digest(fallback) != HOME_WEBM_SHA256:
+        raise ValueError('Homepage WebM fallback changed; review before publication')
+    webm_target = target.with_suffix('.webm')
+    if not webm_target.is_file() or digest(webm_target) != HOME_WEBM_SHA256:
+        shutil.copy2(fallback, webm_target)
     url = escape(prefix + '/video/pwa-homepage.mp4', quote=True)
+    poster = escape(prefix + '/styles/ringside.webp', quote=True)
+    webm = escape(prefix + '/video/pwa-homepage.webm', quote=True)
     return ('''<div class="home-promo">
-<video id="home-promo-video" autoplay loop muted playsinline preload="metadata" aria-label="PWA – stummer Promo-Loop">
+<video id="home-promo-video" poster="''' + poster + '''" autoplay loop muted playsinline preload="metadata" aria-label="PWA – stummer Promo-Loop">
 <source src="''' + url + '''" type="video/mp4">
+<source src="''' + webm + '''" type="video/webm">
 Dein Browser unterstützt kein HTML5-Video.
 </video>
 <button class="home-promo-toggle" type="button" aria-controls="home-promo-video" hidden>Promo pausieren</button>
@@ -144,7 +154,8 @@ Dein Browser unterstützt kein HTML5-Video.
     update();
   };
   video.muted = true;
-  video.addEventListener('playing', () => video.classList.add('has-played'), {once: true});
+  // Keep the video visible while older cached stylesheets are still in use.
+  video.classList.add('has-played');
   video.addEventListener('play', update);
   video.addEventListener('pause', update);
   button.addEventListener('click', () => {
