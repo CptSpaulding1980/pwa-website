@@ -3,6 +3,7 @@
 PWA Data Pipeline: Obsidian vault -> static HTML in docs/.
 Generates complete HTML — no Eleventy needed at runtime.
 """
+from html import escape as html_escape
 import os, re, yaml, shutil, json
 from pathlib import Path
 from datetime import datetime
@@ -211,6 +212,14 @@ def process_events():
         event_slug = slugify('{} - {}'.format(event_date, title))
         EVENT_SLUG_MAP[event_date] = event_slug
 
+        # Footnotes ("Anmerkungen"): refs [^n] sit in the match table of the note body, texts as "[^n]: ..."
+        notes = {k: v.strip() for k, v in re.findall(r'^\[\^(\w+)\]:\s*(.+)$', body, re.MULTILINE)}
+        note_refs = {}
+        for num, rest in re.findall(r'^\|\s*(\d+)\s*\|(.*)$', body, re.MULTILINE):
+            refs = [r for r in re.findall(r'\[\^(\w+)\]', rest) if r in notes]
+            if refs:
+                note_refs[int(num)] = refs
+
         # Process matches
         processed_matches = []
         for i, m in enumerate(matches):
@@ -219,9 +228,11 @@ def process_events():
             rating_str = m.get('rating', '')
             time_match = re.search(r'(\d+)\s*Min\s*(\d+)\s*Sec', finish)
             match_time = '{}:{:02d}'.format(int(time_match.group(1)), int(time_match.group(2))) if time_match else ''
+            sup = ''.join(' <sup><a href="#match-note-{0}" aria-label="Anmerkung {0}">{0}</a></sup>'.format(r)
+                          for r in note_refs.get(i + 1, []))
             processed_matches.append({
                 'number': i + 1,
-                'name': convert_wikilinks(name),
+                'name': convert_wikilinks(name) + sup,
                 'finish': convert_wikilinks(finish),
                 'rating_stars': star_to_html(rating_str),
                 'rating_num': star_to_numeric(rating_str),
@@ -266,6 +277,11 @@ def process_events():
             body += event_player(video, event_date, DOCS, PREFIX)
         body += '<h2>Matches</h2>\n'
         body += '\n'.join(match_cards)
+        used = [r for refs in note_refs.values() for r in refs]
+        if used:
+            body += '\n<h2>Anmerkungen</h2><ol>' + ''.join(
+                '<li id="match-note-{}"{}>{}</li>'.format(r, ' value="{}"'.format(r) if r.isdigit() else '', html_escape(notes[r]))
+                for r in dict.fromkeys(used)) + '</ol>\n'
 
         out_dir = output_dir / event_slug
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -430,6 +446,8 @@ def process_championships(events):
     all_champs = []
 
     for md_file in sorted(champs_dir.glob("*.md")):
+        if md_file.name.startswith("CHANGE_"):
+            continue  # title-change poster notes of the pipeline, not championships
         text = md_file.read_text(encoding='utf-8')
         fm, body = parse_frontmatter(text)
         name = fm.get('title', md_file.stem)
@@ -702,10 +720,10 @@ def preserve_published_archive(events, wrestlers):
 
 
 def main():
-    # Explicit approved incremental publication; upstream full refresh remains
-    # quarantined until historical source reconciliation is complete.
-    from scoped_refresh import build_release
-    build_release()
+    # Since 21.12.2026 the PWA data comes only from MotW (PWA 2019 + PWA Classic); the conflicting
+    # records.dat imports of 1982 are gone, so the owner lifted the scoped (frozen) release.
+    # scoped_refresh.py stays in the repo for reference but is no longer called.
+    full_pipeline_preview()
 
 
 def publish_styles():
@@ -717,7 +735,7 @@ def publish_styles():
 
 
 def full_pipeline_preview():
-    """Unscoped generator retained for future reconciled-source development only."""
+    """Full build from the Obsidian vault (release entrypoint since 21.12.2026)."""
     print("=== PWA Data Pipeline ===")
     publish_styles()
 

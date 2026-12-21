@@ -64,8 +64,10 @@ def ensure_note_embed(note, video):
     else:
         text = text.rstrip() + '\n' + block
     note.write_text(text, encoding='utf-8')
-    subprocess.run(['docker', 'exec', '--user', 'www-data', 'nextcloud-app', 'php', 'occ',
-                    'files:scan', '--path=hendrik/files/Obsidian/PWA/Events/' + note.name], check=True)
+    # Mac-Server: Nextcloud-Index per occ nachziehen. PC-HS: der Nextcloud-Client synchronisiert selbst.
+    if shutil.which('docker'):
+        subprocess.run(['docker', 'exec', '--user', 'www-data', 'nextcloud-app', 'php', 'occ',
+                        'files:scan', '--path=hendrik/files/Obsidian/PWA/Events/' + note.name], check=True)
     return True
 
 

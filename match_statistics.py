@@ -89,10 +89,7 @@ def collect(vault, legacy_path):
     """
     import json
     from bs4 import BeautifulSoup
-    from build import parse_frontmatter, slugify, VAULT
-    if vault.resolve() == VAULT.resolve():
-        from scoped_refresh import statistics
-        return statistics()
+    from build import parse_frontmatter, slugify
     rows, events = [], set()
     for path in sorted((vault / 'Events').glob('*.md')):
         fm, body = parse_frontmatter(path.read_text(encoding='utf-8'))

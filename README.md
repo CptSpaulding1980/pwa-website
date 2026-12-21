@@ -27,25 +27,17 @@ The generator reads the Nextcloud Obsidian vault at
 It writes complete HTML and copies maintained CSS to `docs/`. The only permitted
 vault write is restoration of a validated event-video embed in its matching note.
 
-### Scoped release while historical reconciliation is open
+### Full build (since 21.12.2026)
 
-`build.py` now uses `scoped_refresh.py`: `content/published-tna295.json` freezes
-the exact verified publication at `d6ed6944fe2816f8b4ae92ccdd8f6275ac3bc27d`.
-It contains historical HTML/data/statistics and image/video hashes, reproducibly
-extracted by `tools/freeze_published_release.py` from Git, **never from dirty docs**.
-Its SHA-256 and the three audited incremental event-note SHA-256s are pinned.
-Builds preserve old detail pages verbatim except for the latest verified title data
-on four belt and seven wrestler pages. Home, the event index and statistics are
-regenerated from the scoped sources; published assets and routes are protected.
-They do not ingest unrelated newly regenerated vault records. `full_pipeline_preview`
-is retained for future source-repair work, not called by the release entrypoint.
-Further updates require explicit source review; do not merely update the pins.
-
-This is the owner-approved bounded publication, not a repair or validation of the
-full upstream pipeline. The conflicting 1982 imports remain unresolved (including
-23.07.1982 and the Billy Fender–Golden Grappler rating on 28.05.1982). They affect
-the corrected Sync-based PWI population, so the website's historical PWI and home
-preview remain pinned. Its match-statistics population is separate from PWI.
+The PWA data now comes only from Management of the World: the 2019 league plus the
+PWA Classic league (1982 onwards) and PWA shows hosted in the 80s leagues. The conflicting
+1982 imports from ModPack `records.dat` are gone, so the owner lifted the scoped (frozen)
+release. `python3 build.py` is the full build from the Obsidian vault again: events,
+wrestlers, championships, PWI, match statistics, homepage and indexes. Event pages show
+the notes' footnotes ("Anmerkungen"). The pipeline's `CHANGE_*` title-change notes are
+not championship pages. Old published URLs (e.g. the TNA 294 duplicate) stay in `docs/`.
+`scoped_refresh.py`, `scoped_titles.py`, `content/published-tna295.json` and their tests
+are kept for reference only; they are no longer called.
 
 ## Videos
 
