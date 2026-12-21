@@ -44,7 +44,7 @@ a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .site-footer{background:var(--navy);color:var(--paper);text-align:center;padding-block:36px;font-size:.88rem}
 .site-footer a{display:inline-block;margin:8px 12px;color:var(--gold)}
 h1,h2,h3{line-height:1.15}
-h1,h2{font-family:var(--display);font-weight:400;text-transform:uppercase;text-wrap:balance}
+h1,h2{font-family:var(--display);font-weight:400;text-transform:uppercase;text-wrap:balance;overflow-wrap:normal;word-break:normal;hyphens:manual}
 h1{font-size:clamp(2rem,4.4vw,4rem);margin:.35em 0 .6em}
 h2{font-size:clamp(1.65rem,2.7vw,2.55rem);margin:1em 0 .5em}
 h3{font-size:1.15rem}
@@ -62,10 +62,10 @@ blockquote{margin:1rem 0;padding:1rem;border-left:4px solid var(--red);backgroun
 .page-home .content{border:0;padding-top:0}
 .home-intro,.stats-strip{margin-inline:calc(-1 * var(--gutter));color:var(--paper)}
 .home-intro{background:var(--navy);display:grid;grid-template-columns:48% 52%;align-items:center}
-.show-copy{padding:clamp(32px,3.5vw,60px) 9% clamp(32px,3.5vw,60px) var(--gutter);position:relative;z-index:1}
+.show-copy{padding:clamp(32px,3.5vw,60px) 9% clamp(32px,3.5vw,60px) var(--gutter);position:relative;z-index:1;container-type:inline-size}
 .show-copy .eyebrow,.archive-feature .eyebrow{color:var(--gold);font-weight:bold;font-size:1.15rem}
-.show-copy h1{font-size:clamp(3rem,7.25vw,7.2rem);line-height:1;margin:16px 0;text-wrap:balance}
-.show-copy .long-title{font-size:clamp(2rem,4vw,4rem)}
+.show-copy h1{font-size:min(clamp(3rem,7.25vw,7.2rem),15cqi);line-height:1;margin:16px 0;text-wrap:balance}
+.show-copy .long-title{font-size:min(clamp(2rem,4vw,4rem),11cqi)}
 .archive-status{font-size:1.1rem;margin:20px 0;font-weight:bold}
 .home-intro .button,.archive-feature .button{background:var(--paper);color:var(--navy)}
 .home-intro .button:hover,.archive-feature .button:hover{background:var(--gold)}
@@ -188,7 +188,7 @@ td:has(a){min-width:140px}
   .nav-links a{justify-content:center;min-height:44px;font-size:clamp(.77rem,3.6vw,.95rem)}
   .home-intro{display:block}
   .show-copy{padding:24px var(--gutter)}
-  .show-copy h1{font-size:clamp(2.5rem,14vw,5rem);margin:10px 0}
+  .show-copy h1{font-size:min(clamp(2.5rem,14vw,5rem),15cqi);margin:10px 0}
   .show-copy .long-title{font-size:clamp(2rem,8vw,3rem)}
   .archive-status{margin:12px 0}
   .home-promo{margin:0;clip-path:none;border-top:5px solid var(--red)}
