@@ -1,5 +1,16 @@
 # Design je Liga
 
+**Verbindlich (vom Nutzer am 22.12.2026 freigegeben):** Jede Liga behält ihren Stil. Neue Seiten und Bausteine werden in
+diesem Stil ergänzt, nicht neutral oder in einem anderen Look. Stilwechsel nur auf ausdrücklichen Wunsch.
+
+| Liga | Stil |
+|---|---|
+| SPW, Yokohama | Showa-Programmheft: vergilbtes Papier, Zinnoberrot, Strahlen, Kanji-Schilder, rote gegen blaue Ecke |
+| AULL, Mexiko-Stadt | Lucha-Cartel: orange-gelbes Plakatpapier, schmale Riesenlettern, Farbverlauf Blau nach Rot, spanische Zusätze |
+| CWC, Toronto | TV-Sendung 1982: dunkles Studio, geschwungene rot-weiße Streifen, Ergebnistafel mit WIN/LOSS |
+| EWF, Hamburg | Catch-Turnierplakat der 70er: Marineblau, rotes Band, Sternenkranz, Flaggen, „Kampf“/„Hauptkampf“ |
+| PNCW, San Francisco | Konzertplakat 1968: Logo als Sonne mit Ringen, Golden Gate, Holzlettern, Matches als Tickets |
+
 Jede Liga unter `/other-leagues/<slug>/` hat hier einen eigenen Ordner (`pncw`, `cwc`, `aull`, `spw`, `ewf`).
 Änderungen wirken nur auf diese Liga, nie auf die PWA-Seiten oder andere Ligen.
 
