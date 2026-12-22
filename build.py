@@ -563,56 +563,61 @@ def markdown_to_html(text):
     return '\n'.join(result)
 
 
+def parse_pwi_tables(body):
+    """Return the wrestler tables of the PWI note as separate (heading, rows) pairs.
+
+    The note holds the overall ranking followed by one table per year. Each has
+    its own ranks, so they must never be merged into one list.
+    """
+    tables = []
+    heading = ''
+    rows = None
+    for line in body.split('\n'):
+        line = line.strip()
+        if line.startswith('#'):
+            heading = line.lstrip('#').strip()
+        if line.startswith('| # | Wrestler'):
+            rows = []
+            tables.append((heading, rows))
+        elif not line.startswith('|'):
+            rows = None
+        elif rows is not None:
+            parts = [p.strip() for p in line.split('|') if p.strip()]
+            if len(parts) >= 8 and parts[0].replace(':', '').isdigit():
+                rows.append([parts[0].replace(':', ''), convert_wikilinks(parts[1])] + parts[2:8])
+    return [(title, rows) for title, rows in tables if rows]
+
+
+def render_pwi(tables):
+    """Render the overall ranking first, then each yearly ranking under its own heading."""
+    html = breadcrumb('Rankings', '/rankings/pwi-500/', 'PWI Power Ranking')
+    for index, (heading, rows) in enumerate(tables):
+        if index == 0:
+            html += '\n<h2>Gesamtranking</h2>'
+        else:
+            if index == 1:
+                html += '\n<h2>Top 25 pro Jahr</h2>'
+            html += '\n<h3>{}</h3>'.format(heading)
+        html += '\n<div class="pwi-table">\n<table>\n<thead><tr>'
+        html += '<th>#</th><th>Wrestler</th><th>W</th><th>L</th><th>D</th><th>Pct</th><th>Stars</th><th>Pts</th>'
+        html += '</tr></thead>\n<tbody>\n'
+        html += '\n'.join(
+            '<tr><td class="pwi-rank">{}</td><td class="pwi-name">{}</td>'.format(*row[:2])
+            + ''.join('<td>{}</td>'.format(cell) for cell in row[2:]) + '</tr>'
+            for row in rows)
+        html += '\n</tbody>\n</table>\n</div>\n'
+    return html
+
+
 def process_rankings():
     """Process PWI ranking and top/worst matches."""
     pwi_file = VAULT / "Statistiken" / "PWI Power Ranking.md"
     if pwi_file.exists():
-        text = pwi_file.read_text(encoding='utf-8')
-        fm, body = parse_frontmatter(text)
-
-        singles_data = []
-        in_table = False
-        for line in body.split('\n'):
-            line = line.strip()
-            if line.startswith('| # | Wrestler'):
-                in_table = True
-                continue
-            if in_table:
-                if line.startswith('|') and '|' in line[1:]:
-                    parts = [p.strip() for p in line.split('|') if p.strip()]
-                    if len(parts) >= 8 and parts[0].replace(':', '').isdigit():
-                        singles_data.append({
-                            'rank': parts[0].replace(':', ''),
-                            'name': convert_wikilinks(parts[1]),
-                            'wins': parts[2], 'losses': parts[3],
-                            'draws': parts[4], 'win_pct': parts[5],
-                            'avg_stars': parts[6], 'points': parts[7],
-                        })
-
-        out_dir = DOCS / "rankings"
-        out_dir.mkdir(parents=True, exist_ok=True)
-
-        # Build PWI table HTML
-        table_rows = []
-        for r in singles_data:
-            table_rows.append(
-                '<tr><td class="pwi-rank">{rank}</td><td class="pwi-name">{name}</td>'
-                '<td>{w}</td><td>{l}</td><td>{d}</td><td>{pct}</td>'
-                '<td>{stars}</td><td>{pts}</td></tr>'.format(
-                    rank=r['rank'], name=r['name'], w=r['wins'], l=r['losses'],
-                    d=r['draws'], pct=r['win_pct'], stars=r['avg_stars'], pts=r['points']))
-
-        body_html = markdown_to_html(body)
-        pwi_body = '{}\n<div class="pwi-table">\n<table>\n<thead><tr>'.format(
-            breadcrumb('Rankings', '/rankings/pwi-500/', 'PWI Power Ranking'))
-        pwi_body += '<th>#</th><th>Wrestler</th><th>W</th><th>L</th><th>D</th><th>Pct</th><th>Stars</th><th>Pts</th>'
-        pwi_body += '</tr></thead>\n<tbody>\n'
-        pwi_body += '\n'.join(table_rows)
-        pwi_body += '\n</tbody>\n</table>\n</div>\n'
-
-        out_sub = out_dir / "pwi-500"
+        fm, body = parse_frontmatter(pwi_file.read_text(encoding='utf-8'))
+        out_sub = DOCS / "rankings" / "pwi-500"
         out_sub.mkdir(parents=True, exist_ok=True)
-        (out_sub / "index.html").write_text(html_page('PWI Power Ranking', pwi_body), encoding='utf-8')
+        (out_sub / "index.html").write_text(
+            html_page('PWI Power Ranking', render_pwi(parse_pwi_tables(body))), encoding='utf-8')
 
     from match_statistics import collect, render, ROUTES
     statistics = collect(VAULT, REPO / 'content/published-legacy.json')
