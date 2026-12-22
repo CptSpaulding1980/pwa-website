@@ -1,0 +1,7 @@
+{
+  "PNCW": {"short": "PNCW", "slug": "pncw", "name": "Pacific North Championship Wrestling", "logo": "PNCW.png", "titles": ["PNCW Pacific Heavyweight Championship", "PNCW United National Championship", "PNCW Tag Team Championship"]},
+  "Championship_Wrestling": {"short": "CWC", "slug": "cwc", "name": "Championship Wrestling", "logo": "CWC.png", "titles": ["CWC Heavyweight Championship", "CWC Light Heavyweight Championship", "CWC Tag Team Championship"]},
+  "Asociación_Universal_de_Lucha_Libre": {"short": "AULL", "slug": "aull", "name": "Asociación Universal de Lucha Libre", "logo": "AULL.png", "promotion_note": "Asociacion Universal de Lucha Libre", "titles": ["AULL World Championship", "AULL Light Heavyweight Championship", "AULL Tag Team Championship", "AULL Trios Championship"]},
+  "Showa_Pro_Wrestling": {"short": "SPW", "slug": "spw", "name": "Showa Pro Wrestling", "logo": "SPW.png", "titles": ["SPW World Heavyweight Championship", "SPW Junior Heavyweight Championship", "SPW Tag Team Championship"]},
+  "European_Wrestling_Federation": {"short": "EWF", "slug": "ewf", "name": "European Wrestling Federation", "logo": "EWF.png", "titles": ["European Heavyweight Championship", "EWF European Mid-Heavyweight Championship", "EWF European Tag Team Championship"]}
+}

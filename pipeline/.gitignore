@@ -1,0 +1,9 @@
+.env
+data/
+state/
+logs/
+cache/
+venv/
+repos/
+*_state.json
+*.log
