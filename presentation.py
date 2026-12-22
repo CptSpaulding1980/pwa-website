@@ -3,11 +3,12 @@ from html import escape
 import re
 
 PREFIX = '/pwa-website'
-NAV = [('Start', '/'), ('Events', '/events/'), ('Wrestler', '/wrestlers/'), ('Championships', '/championships/'), ('Rankings', '/rankings/pwi-500/'), ('Statistiken', '/rankings/top-25-matches/')]
+NAV = [('Start', '/'), ('Events', '/events/'), ('Wrestler', '/wrestlers/'), ('Championships', '/championships/'), ('Rankings', '/rankings/pwi-500/'), ('Statistiken', '/rankings/top-25-matches/'), ('Other Leagues', '/other-leagues/')]
 
 
-def page(title, body, prefix=PREFIX):
-    """Apply one shared, accessible brand shell to every layout family."""
+def page(title, body, prefix=PREFIX, family=None, classes='', head=''):
+    """Apply one shared, accessible brand shell to every layout family.
+    family/classes/head: set by the Other Leagues pages (own body class and stylesheet per league)."""
     # Older published pages contain paragraph-wrapped block HTML; normalize on import.
     body = re.sub(r'<p>\s*(</?(?:nav|div|p)\b[^>]*>)\s*</p>', r'\1', body)
     body = re.sub(r'<p>\s*(<p>.*?</p>)\s*</p>', r'\1', body)
@@ -17,7 +18,9 @@ def page(title, body, prefix=PREFIX):
     def table_region(m):
         return '<div class="table-scroll" role="region" tabindex="0" aria-label="Datentabelle – horizontal scrollbar">' + m.group(0) + '</div>'
     body = re.sub(r'<table\b[^>]*>.*?</table>', table_region, body, flags=re.S)
-    if title == 'Statistiken':
+    if family:
+        pass
+    elif title == 'Statistiken':
         family = 'statistics'
     elif title == 'PWA - Professional Wrestling Association':
         family = 'home'
@@ -45,8 +48,8 @@ def page(title, body, prefix=PREFIX):
 <meta name="description" content="Das PWA Wrestling-Archiv: Events, Ergebnisse, Wrestler, Titelhistorien und Rankings.">
 <title>{title} | PWA</title>
 <link rel="icon" href="{prefix}/img/PWA_2019-ff.png">
-<link rel="stylesheet" href="{prefix}/styles/main.css">
-</head><body class="page-{family}">
+<link rel="stylesheet" href="{prefix}/styles/main.css">{head}
+</head><body class="page-{family}{classes}">
 <a class="skip-link" href="#main-content">Zum Inhalt</a>
 <header class="site-header">
   <div class="brand-banner">
@@ -63,4 +66,4 @@ def page(title, body, prefix=PREFIX):
 </main>
 <footer class="site-footer"><strong>PWA · Professional Wrestling Association</strong><p>Das Wrestling-Archiv · Ergebnisse, Titelhistorien &amp; Rankings</p><a href="{prefix}/events/">Events entdecken</a><a href="{prefix}/rankings/top-25-matches/">Statistiken</a></footer>
 </body></html>
-'''.format(title=escape(title), prefix=prefix, family=family, nav=''.join(links), body=body)
+'''.format(title=escape(title), prefix=prefix, family=family, nav=''.join(links), body=body, head=head, classes=' ' + classes if classes else '')

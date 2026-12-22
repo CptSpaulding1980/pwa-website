@@ -39,6 +39,13 @@ not championship pages. Old published URLs (e.g. the TNA 294 duplicate) stay in 
 `scoped_refresh.py`, `scoped_titles.py`, `content/published-tna295.json` and their tests
 are kept for reference only; they are no longer called.
 
+## Other Leagues (since 22.12.2026)
+
+`/other-leagues/` holds the leagues beside the PWA (PNCW, CWC, AULL, SPW, EWF), built by `leagues.py` from
+`Obsidian/PWA/Other Leagues/other-leagues.json` (written by the pipeline's `scripts/pwa/other_leagues.py`).
+Their results never enter the PWA statistics, titles or PWI. Each league has its own design folder:
+see `leagues/README.md`.
+
 ## Videos
 
 The homepage video is Hendrik's explicitly designated Nextcloud fileid **449397**

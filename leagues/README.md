@@ -1,0 +1,24 @@
+# Design je Liga
+
+Jede Liga unter `/other-leagues/<slug>/` hat hier einen eigenen Ordner (`pncw`, `cwc`, `aull`, `spw`, `ewf`).
+Änderungen wirken nur auf diese Liga, nie auf die PWA-Seiten oder andere Ligen.
+
+| Datei | Wirkung |
+|---|---|
+| `style.css` | wird nach `main.css` geladen. Klein: nur die vier `--league-*`-Farben ändern. Groß: alles unter `.league-<slug>` neu gestalten. |
+| `intro.html` | optional: Text/HTML oben auf der Übersichtsseite der Liga |
+| `masthead.html` | optional: ersetzt den Kopf mit Logo und Name komplett |
+| Bilder, Schriften | einfach dazulegen. In `style.css` relativ einbinden: `url("hintergrund.webp")`, in HTML: `{league}/theme/hintergrund.webp` |
+
+Platzhalter in den HTML-Dateien: `{prefix}` = Website-Wurzel, `{league}` = Adresse der Liga.
+
+Auch der PWA-Rahmen lässt sich je Liga umgestalten: `.league-spw .site-header`, `.league-spw .top-nav`,
+`.league-spw .site-footer`, `.league-spw .content`, Seitenhintergrund über `body.league-spw`.
+Wichtige Bausteine: `.league-masthead`, `.league-nav`, `.league-champions`, `.league-champion`, `.league-shows`,
+`.league-best`, `.league-roster`, `.league-title-history`, `.event-header`, `.match-card`, `.league-belt`.
+
+Neue Liga: In MotW anlegen und einen Eintrag in `scripts/pwa/leagues.json` der Pipeline ergänzen
+(ohne Eintrag erscheint sie mit ihrem MotW-Namen und den Standardfarben).
+
+Danach `python3 build.py`, ansehen, committen, pushen. Wichtig: Die Pipeline setzt den lokalen Klon vor jedem
+Website-Lauf auf den Stand von GitHub zurück – nicht gepushte Änderungen gehen dabei verloren.

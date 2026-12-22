@@ -1,0 +1,7 @@
+/* Pacific North Championship Wrestling: gilt nur für /other-leagues/pncw/. Grundfarben aus dem Liga-Logo. */
+.league-pncw {
+  --league-bg:#2a211b;         /* Kopf, Champion-Kacheln, Tabellenkopf */
+  --league-ink:#f1e4c4;        /* Schrift darauf */
+  --league-accent:#7d2027;     /* Linien, Matchnummern */
+  --league-highlight:#e6cf9a;  /* aktive Navigation, Titelnamen */
+}

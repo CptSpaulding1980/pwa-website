@@ -1,0 +1,7 @@
+/* Showa Pro Wrestling: gilt nur für /other-leagues/spw/. Grundfarben aus dem Liga-Logo. */
+.league-spw {
+  --league-bg:#a3121a;         /* Kopf, Champion-Kacheln, Tabellenkopf */
+  --league-ink:#fdf6e3;        /* Schrift darauf */
+  --league-accent:#1c1414;     /* Linien, Matchnummern */
+  --league-highlight:#f0c558;  /* aktive Navigation, Titelnamen */
+}

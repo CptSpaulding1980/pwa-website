@@ -1,0 +1,7 @@
+/* Asociación Universal de Lucha Libre: gilt nur für /other-leagues/aull/. Grundfarben aus dem Liga-Logo. */
+.league-aull {
+  --league-bg:#1b2160;         /* Kopf, Champion-Kacheln, Tabellenkopf */
+  --league-ink:#ffffff;        /* Schrift darauf */
+  --league-accent:#e2682f;     /* Linien, Matchnummern */
+  --league-highlight:#ffb184;  /* aktive Navigation, Titelnamen */
+}

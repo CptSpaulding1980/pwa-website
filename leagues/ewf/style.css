@@ -1,0 +1,7 @@
+/* European Wrestling Federation: gilt nur für /other-leagues/ewf/. Grundfarben aus dem Liga-Logo. */
+.league-ewf {
+  --league-bg:#18224b;         /* Kopf, Champion-Kacheln, Tabellenkopf */
+  --league-ink:#f6f1e3;        /* Schrift darauf */
+  --league-accent:#ad1d24;     /* Linien, Matchnummern */
+  --league-highlight:#dcb347;  /* aktive Navigation, Titelnamen */
+}

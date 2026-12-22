@@ -1,0 +1,7 @@
+/* Championship Wrestling: gilt nur für /other-leagues/cwc/. Grundfarben aus dem Liga-Logo. */
+.league-cwc {
+  --league-bg:#1d1d20;         /* Kopf, Champion-Kacheln, Tabellenkopf */
+  --league-ink:#ffffff;        /* Schrift darauf */
+  --league-accent:#a8272c;     /* Linien, Matchnummern */
+  --league-highlight:#f0b6b0;  /* aktive Navigation, Titelnamen */
+}

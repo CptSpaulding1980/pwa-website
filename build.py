@@ -115,9 +115,9 @@ def repair_source_html(body, prefix=PREFIX):
     return body
 
 
-def html_page(title, body, prefix=PREFIX):
+def html_page(title, body, prefix=PREFIX, **shell):
     from presentation import page
-    return page(title, repair_source_html(body, prefix), prefix)
+    return page(title, repair_source_html(body, prefix), prefix, **shell)
 
 def breadcrumb(parent_title, parent_url, current_title, prefix=PREFIX):
     if parent_url:
@@ -128,6 +128,7 @@ def breadcrumb(parent_title, parent_url, current_title, prefix=PREFIX):
 
 
 EVENT_SLUG_MAP = {}
+LEAGUE_URLS = {}  # Obsidian target "Other Leagues/..." -> URL, filled from leagues.note_urls()
 
 def convert_wikilinks(text):
     # Handle image embeds first: ![[image.png]] or ![[image.png|width]]
@@ -153,6 +154,9 @@ def convert_wikilinks(text):
         target = target.strip()
         alias = alias.strip()
         slug = slugify(target)
+        league_url = LEAGUE_URLS.get(target.rstrip('\\'))
+        if league_url:
+            return '<a href="{}{}">{}</a>'.format(PREFIX, league_url, alias)
         if re.match(r'\d{4}-\d{2}-\d{2}', target):
             if target in EVENT_SLUG_MAP:
                 href = '{}/events/{}/'.format(PREFIX, EVENT_SLUG_MAP[target])
@@ -743,6 +747,10 @@ def full_pipeline_preview():
     copy_images()
     print("  -> Done")
 
+    import leagues
+    other = leagues.load(VAULT)
+    LEAGUE_URLS.update(leagues.note_urls(other))
+
     print("Processing events...")
     events = process_events()
     print("  -> {} events".format(len(events)))
@@ -769,6 +777,11 @@ def full_pipeline_preview():
     print("Generating index pages...")
     generate_index_pages(events, wrestlers, champs)
     print("  -> Done")
+
+    print("Generating Other Leagues...")
+    pages = leagues.Site(other, events, wrestlers, DOCS, PREFIX, html_page,
+                         lambda name: resolve_image_path('/z_Images/' + name)).build()
+    print("  -> {} leagues, {} pages".format(len(other), pages))
 
     print("\n=== Pipeline Complete ===")
     print("Events: {}".format(len(events)))
