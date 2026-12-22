@@ -5,7 +5,8 @@ Trigger rule: a pipeline runs when the save contains a new or changed Card with
 Status "Finished". Running cards (mid-show saves) never trigger and are never
 exported. Manual commands run regardless.
 
-  check         run CSW/PWA data pipelines if new Finished cards exist
+  check         run CSW/PWA data pipelines if new Finished cards exist; after new PWA data
+                the PWA website is built and pushed too (retried on the next check if it failed)
   status        show the Finished-card state of both saves (read-only)
   csw-website   CSW: XML -> Excel -> notes -> website build -> git push
   csw-twitch    CSW: Twitch VODs -> releases -> event pages
@@ -265,6 +266,32 @@ JOBS = {'csw-website': csw_website, 'pwa-data': pwa_data, 'pwa-site': pwa_site,
 DATA_JOB = {'csw': 'csw-website', 'pwa': 'pwa-data'}
 
 
+def site_repo_in_use():
+    """Hand-made work in the website repo that ensure_repo would throw away (built docs and own auto commits do not count)."""
+    if not (PWA_REPO / '.git').is_dir():
+        return False
+    git = lambda *a: subprocess.run(['git', *a], cwd=PWA_REPO, capture_output=True, text=True, check=True).stdout.splitlines()
+    return bool(git('status', '--porcelain', '--', '.', ':!docs')
+                or [l for l in git('log', '--format=%s', 'origin/main..HEAD') if not l.startswith('Auto-Update:')])
+
+
+def publish_pwa_site(result):
+    """Website step after PWA data. Stays pending in the state until it succeeded. Returns False on failure."""
+    if site_repo_in_use():
+        result['website'] = {'status': 'postponed', 'reason': 'ungesicherte Änderungen in repos/pwa-website'}
+        return True
+    code, site = pwa_site()
+    result['website'] = {k: site[k] for k in ('status', 'exit_code', 'stage', 'log') if k in site}
+    if code:
+        result.update(status='failed', exit_code=code, stage=f"Website: {site['stage']}", log=site['log'], tail=site['tail'])
+        return False
+    if site['status'] == 'completed':
+        state = load_state()
+        state['pwa'].pop('site_pending', None)
+        save_state(state)
+    return True
+
+
 def check(only=None):
     """Run each data pipeline whose save holds new/changed Finished cards."""
     state, results, failed = load_state(), [], False
@@ -272,7 +299,10 @@ def check(only=None):
         info = finished_cards(promotion)
         fresh = new_cards(promotion, info, state)
         if not fresh:
-            results.append({'job': DATA_JOB[promotion], 'status': 'no_change', 'finished': info['finished'], 'running': info['running']})
+            result = {'job': DATA_JOB[promotion], 'status': 'no_change', 'finished': info['finished'], 'running': info['running']}
+            if promotion == 'pwa' and state.get('pwa', {}).get('site_pending'):
+                failed |= not publish_pwa_site(result)
+            results.append(result)
             continue
         labels = card_labels(info, state, promotion)
         code, result = JOBS[DATA_JOB[promotion]]()
@@ -281,7 +311,11 @@ def check(only=None):
             state = load_state()
             state[promotion] = {k: info[k] for k in ('digest', 'finished', 'cards', 'source')}
             state[promotion]['processed_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+            if promotion == 'pwa':
+                state[promotion]['site_pending'] = True
             save_state(state)
+            if promotion == 'pwa':
+                failed |= not publish_pwa_site(result)
         failed |= code != 0
         results.append(result)
     emit({'job': 'check', 'status': 'failed' if failed else 'completed', 'results': results}, 1 if failed else 0)

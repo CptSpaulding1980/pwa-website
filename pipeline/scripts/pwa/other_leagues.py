@@ -95,7 +95,7 @@ def read_match(m):
     title = "" if title.lower() == "none" else re.sub(r"\bChampions?$", "Championship", title)
     notes = (m.findtext("Notes") or "").strip()
     return {
-        "name": (m.findtext("Name") or "").strip(), "title": title, "finish": finish,
+        "name": part1.vacant_to_title((m.findtext("Name") or "").strip(), title), "title": title, "finish": finish,
         "time": f"{minutes}:{secs:02d}" if minutes or secs else part1.extract_time_from_finish(finish).replace("0:00", ""),
         "rating": rating, "stars": part1.get_star_rating(rating),
         "winners": winners, "losers": losers, "participants": list(people.values()), "seconds": seconds,

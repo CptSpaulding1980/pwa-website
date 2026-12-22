@@ -80,6 +80,21 @@ def extract_stipulation(match_name):
     found = [k for k in keywords if re.search(rf"\b{re.escape(k)}\b", match_name, re.IGNORECASE)]
     return ", ".join(sorted(set(found)))
 
+def vacant_to_title(name, title=""):
+    """MotW hängt „(vacant)“ ans Ende des Matchnamens, also an den letzten Wrestler. Gemeint ist der Titel:
+    „X Championship: A vs. B (vacant)“ -> „X Championship (vacant): A vs. B“.
+    Erst nach dem Merge anwenden: PWA_History und Merge erkennen Duplikate am unveränderten Matchnamen."""
+    hit = re.search(r"\s*\((?:vacant|vakant)\)\s*$", name, re.IGNORECASE)
+    if not hit:
+        return name
+    card = name[:hit.start()]
+    prefix, sep, pairing = card.rpartition(": ")
+    if not sep:
+        return f"{title} (vacant): {card}" if title else name
+    spots = list(re.finditer(r"\b(?:Championships?|Titles?)\b", prefix, re.IGNORECASE))
+    end = spots[-1].end() if spots else len(prefix)
+    return f"{prefix[:end]} (vacant){prefix[end:]}: {pairing}"
+
 def format_duration(min_val, sec_val):
     try:
         m = int(min_val)

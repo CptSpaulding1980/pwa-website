@@ -64,6 +64,7 @@ import os
 import gc
 import matplotlib.pyplot as plt
 from datetime import datetime, timedelta
+from pwa_manager_part1 import vacant_to_title
 
 # =============================================================================
 # KONFIGURATION
@@ -443,6 +444,7 @@ def main():
     if 'Match' in df.columns:
         df['Match'] = df['Match'].astype(str).str.replace(r'(?i)vet\.?\s*devastators', 'Veteran Devastators', regex=True)
         df['Match'] = df['Match'].astype(str).str.replace(r'(?i)\bdevastators\b', 'Veteran Devastators', regex=True)
+        df['Match'] = df['Match'].apply(vacant_to_title)  # erst hier: PWA_Sync/PWA_History behalten den Originalnamen
     df = df.dropna(subset=['Datum'])
     max_date = df['Datum'].max()
     

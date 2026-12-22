@@ -65,14 +65,28 @@ class Site:
         parts = re.split(r'(?<!\w)(' + '|'.join(map(re.escape, known)) + r')(?!\w)', text)
         return ''.join(self.person(p) if i % 2 else escape(p, False) for i, p in enumerate(parts))
 
+    @staticmethod
+    def headline(m):
+        """Matchname -> (Titelzeile, übriger Zusatz, Paarung). Der Titel steht auf der Karte in einer eigenen Zeile und
+        wird deshalb aus dem Zusatz genommen; „(vacant)“ gehört zum Titel, nicht zu einem Wrestler."""
+        prefix, _, card = m['name'].rpartition(': ')
+        title = m['title']
+        if title:
+            hit = re.search(re.escape(title) + r'( \(vacant\))?', prefix, re.I)
+            if hit:
+                title += hit[1] or ''
+                rest = (prefix[:hit.start()].strip(' -–:'), prefix[hit.end():].strip(' -–:'))
+                prefix = ' - '.join(p for p in rest if p)
+        return title, prefix, card
+
     def pairing(self, m):
         """„A vs. B“ in Seiten zerlegt (Sieger/Verlierer als Klasse), damit eine Liga daraus eine Fight Card gestalten kann."""
-        prefix, sep, card = m['name'].rpartition(': ')
+        _, prefix, card = self.headline(m)
         sides = card.split(' vs. ')
         if len(sides) != 2 or not m['side_a'] or not m['side_b']:
-            return self.linked(m['name'], m['participants'])
+            return self.linked('{}: {}'.format(prefix, card) if prefix else card, m['participants'])
         won = set(m['winners'])
-        html = '<span class="match-prefix">{}</span> '.format(escape(prefix + sep.rstrip(), False)) if sep else ''
+        html = '<span class="match-prefix">{}:</span> '.format(escape(prefix, False)) if prefix else ''
         parts = []
         for text, people, css in ((sides[0], m['side_a'], 'side-a'), (sides[1], m['side_b'], 'side-b')):
             state = 'drew' if not won else 'won' if won & set(people) else 'lost'
@@ -240,7 +254,7 @@ class Site:
         body = '<h1>{}</h1>\n<div class="event-header"><div class="event-meta"><strong>Datum:</strong> {}<br><strong>Halle:</strong> {}{}</div></div>\n<h2>Matches</h2>\n'.format(
             escape(e['name'], False), german(e['date']), escape(e['venue'], False), '<br><strong>Ort:</strong> ' + escape(e['location'], False) if e['location'] else '')
         for i, m in enumerate(e['matches'], 1):
-            badge = '<span class="league-belt">{}{}</span>'.format(escape(m['title'], False), ' · Titelwechsel' if m.get('title_change') else '') if m['title'] else ''
+            badge = '<span class="league-belt">{}{}</span>'.format(escape(self.headline(m)[0], False), ' · Titelwechsel' if m.get('title_change') else '') if m['title'] else ''
             extra = '<div class="league-note">Sekundant: {}</div>'.format(', '.join(self.person(s) for s in m['seconds'])) if m['seconds'] else ''
             extra += '<div class="league-note">{}</div>'.format(escape(m['notes'], False)) if m['notes'] else ''
             body += ('<div class="match-card"><span class="match-number">#{}</span><div class="match-details">{}<div class="match-name">{}</div><div class="match-finish">{}</div>{}'
