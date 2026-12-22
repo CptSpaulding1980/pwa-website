@@ -5,6 +5,7 @@ Aussehen: leagues/<slug>/ – siehe leagues/README.md. Jede Liga lädt ihr eigen
 """
 from html import escape
 from pathlib import Path
+import hashlib
 import json
 import re
 import shutil
@@ -127,7 +128,9 @@ class Site:
         nav = ''.join('<a href="{}"{}>{}</a>'.format(self.url(league, p), ' aria-current="page"' if p == current else '', label) for label, p in SUBNAV)
         html = '<div class="league-masthead">{}</div>\n<nav class="league-nav" aria-label="{}">{}<a class="league-back" href="{}{}/">Alle Ligen</a></nav>\n<div class="league-body">\n{}\n</div>'.format(
             masthead, escape(league['short']), nav, self.prefix, BASE, body)
-        head = '<link rel="stylesheet" href="{}theme/style.css">'.format(self.url(league)) if (theme / 'style.css').is_file() else ''
+        # Prüfsumme in der Adresse, damit Browser nach einer Designänderung nicht das alte Stylesheet zeigen
+        css = theme / 'style.css'
+        head = '<link rel="stylesheet" href="{}theme/style.css?v={}">'.format(self.url(league), hashlib.md5(css.read_bytes()).hexdigest()[:8]) if css.is_file() else ''
         self.save('{}/{}'.format(league['slug'], path), '{} – {}'.format(title, league['short']) if title != league['name'] else title,
                   html, 'league league-' + league['slug'] + (' league-home' if path == '' else ''), head)
 

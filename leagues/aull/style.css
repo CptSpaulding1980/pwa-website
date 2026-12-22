@@ -4,6 +4,7 @@
 @font-face{font-family:"AULL Text";src:url("text.woff2") format("woff2");font-weight:400 700;font-display:swap}
 
 .league-aull {
+  --u:min(1vw,14.4px); /* wächst wie der Inhalt nur bis 1440 px Fensterbreite */
   --ink:#171c55;
   --rojo:#a81e14;
   --naranja:#f07a2c;
@@ -39,9 +40,9 @@
 .cover-name span:last-child{font-size:clamp(3.2rem,8vw,6.6rem)}
 .cover-facts{display:none}
 .league-home .cover{padding-block:34px 0}
-.league-home .cover-logo{width:clamp(150px,21vw,300px)}
-.league-home .cover-name span:first-child{font-size:clamp(1.6rem,6.6vw,6.7rem);line-height:1}
-.league-home .cover-name span:last-child{font-size:clamp(4.6rem,18.2vw,18.4rem)}
+.league-home .cover-logo{width:calc(20.8*var(--u))}
+.league-home .cover-name span:first-child{font-size:calc(6.6*var(--u));line-height:1}
+.league-home .cover-name span:last-child{font-size:calc(18.2*var(--u))}
 .league-home .cover-facts{display:flex;justify-content:space-between;gap:8px 24px;margin:26px calc(-1 * var(--gutter)) 0;padding:9px var(--gutter);background:var(--rojo);color:#fff;font:400 clamp(1.3rem,2.6vw,2.1rem)/1.15 var(--display);text-transform:uppercase;letter-spacing:.03em}
 
 .league-aull .league-nav{border-bottom:0;gap:0 34px}
@@ -107,6 +108,7 @@
 .league-aull table{background:var(--light);font-size:1rem}
 .league-aull tbody tr:nth-child(even):not(:hover){background:#ffe88a}
 
+.cover-name{overflow-wrap:normal}
 @media(max-width:960px){.league-aull .top-nav{display:block}.league-aull .site-header{padding-block:6px}}
 @media(max-width:760px){
   .league-home .cover-brand{flex-direction:column;align-items:stretch;gap:12px}

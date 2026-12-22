@@ -171,6 +171,7 @@
 .league-spw tbody tr:nth-child(even):not(:hover){background:#f0e3c3}
 .league-spw .league-roster :is(th,td):not(:first-child){text-align:right}
 
+.cover-name{overflow-wrap:normal}
 @media(max-width:960px){
   .league-spw .site-header{padding-block:6px}
   .league-spw .top-nav{display:block}
@@ -179,7 +180,7 @@
   .cover{min-height:0;padding:20px 58px 20px var(--gutter)}
   .cover .cover-spine{width:34px;font-size:.78rem;letter-spacing:.12em}
   .cover-logo{width:84px}
-  .cover-name{font-size:1.45rem}
+  .cover-name{font-size:min(1.45rem,6vw)}
   .cover-kanji{display:none}
   .league-home .cover{min-height:0;padding-block:26px 0}
   .league-home .cover-brand{flex-direction:column;align-items:flex-start;gap:16px}
@@ -197,3 +198,4 @@
   .league-spw .match-vs{padding:8px}
   .league-spw .match-side{padding:16px 12px}
 }
+@media(max-width:350px){.league-home .cover-name{font-size:1.4rem}}

@@ -3,6 +3,7 @@
 @font-face{font-family:"EWF Text";src:url("text.woff2") format("woff2");font-weight:100 900;font-display:swap}
 
 .league-ewf {
+  --u:min(1vw,14.4px); /* wächst wie der Inhalt nur bis 1440 px Fensterbreite */
   --marine:#18224b;
   --rot:#ad1d24;
   --gold2:#dcb347;
@@ -33,9 +34,9 @@
 .cover-logo{display:block;width:clamp(84px,9vw,124px)}
 .cover-facts{display:none}
 .league-home .cover-brand{align-items:flex-end;padding-block:52px 44px}
-.league-home .cover-name{font-size:clamp(2.5rem,9.2vw,9rem);line-height:.9;letter-spacing:-.035em}
+.league-home .cover-name{font-size:calc(8.8*var(--u));line-height:.9;letter-spacing:-.035em}
 .league-home .cover-name span{display:block}
-.league-home .cover-ring{flex:none;align-self:center;width:clamp(220px,31vw,440px);aspect-ratio:1;display:grid;place-items:center;background:url("stars.svg") center/contain no-repeat}
+.league-home .cover-ring{flex:none;align-self:center;width:calc(30*var(--u));aspect-ratio:1;display:grid;place-items:center;background:url("stars.svg") center/contain no-repeat}
 .league-home .cover-logo{width:58%}
 .league-home .cover-facts{display:block;margin:0;padding:15px var(--gutter);background:var(--rot);color:#fff;font-weight:700;font-size:clamp(1.05rem,2vw,1.6rem)}
 .league-home .cover::after{height:26px}
@@ -91,6 +92,7 @@
 .league-ewf .table-scroll{border:0}
 .league-ewf tbody tr:nth-child(even):not(:hover){background:#f1f3f6}
 
+.cover-name{overflow-wrap:normal}
 @media(max-width:960px){.league-ewf .top-nav{display:block}.league-ewf .site-header{padding-block:6px}}
 @media(max-width:760px){
   .league-home .cover-brand{flex-direction:column;align-items:flex-start;padding-block:26px 28px;gap:20px}

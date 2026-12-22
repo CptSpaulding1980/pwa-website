@@ -94,9 +94,11 @@
 .league-cwc tbody tr:nth-child(even):not(:hover){background:#2b252e}
 .league-cwc .league-numbered td:first-child,.league-cwc .league-change{color:var(--lachs)}
 
+.cover-name{overflow-wrap:normal}
 @media(max-width:960px){.league-cwc .top-nav{display:block}.league-cwc .site-header{padding-block:6px}}
 @media(max-width:760px){
   .cover-logo{width:84px}
+  .cover-name{font-size:min(1.8rem,7.4vw)}
   .league-home .cover{min-height:0;padding-block:28px 0;background-position:72% 100%,0 0}
   .league-home .cover-brand{flex-direction:column;align-items:flex-start;gap:12px}
   .league-home .cover-logo{width:150px}

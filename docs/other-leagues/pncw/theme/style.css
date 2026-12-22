@@ -4,6 +4,7 @@
 @font-face{font-family:"PNCW Text";src:url("text.woff2") format("woff2");font-weight:400 900;font-display:swap}
 
 .league-pncw {
+  --u:min(1vw,14.4px); /* wächst wie der Inhalt nur bis 1440 px Fensterbreite */
   --wein:#4b0f1b;
   --bordeaux:#7a1a2a;
   --orange:#e87033;
@@ -37,11 +38,11 @@
 .cover-logo{position:relative;display:block;width:100%;border-radius:50%}
 .cover-name{position:relative;font:400 clamp(1.7rem,3.9vw,3.5rem)/1.05 var(--display);text-shadow:0 3px 0 var(--wein),0 0 18px var(--wein)}
 .cover-facts{display:none}
-.league-home .cover{min-height:min(640px,76vh);display:flex;flex-direction:column;justify-content:center;padding-block:70px 170px}
+.league-home .cover{min-height:min(640px,76vh);display:flex;flex-direction:column;justify-content:center;padding-block:70px 230px}
 .league-home .cover::after{content:"";position:absolute;right:0;bottom:0;width:min(100%,1150px);aspect-ratio:5;background:url("bridge.svg") right bottom/contain no-repeat}
-.league-home .cover-brand{gap:clamp(90px,14vw,230px)}
-.league-home .cover-sun{width:clamp(170px,20vw,300px);margin-left:clamp(20px,6vw,100px)}
-.league-home .cover-name{font-size:clamp(2.6rem,6.6vw,6.6rem);line-height:.98}
+.league-home .cover-brand{gap:calc(14*var(--u))}
+.league-home .cover-sun{width:calc(20*var(--u));margin-left:calc(6*var(--u))}
+.league-home .cover-name{font-size:calc(6.4*var(--u));line-height:.98}
 .league-home .cover-name span{display:block}
 .league-home .cover-facts{display:block;position:absolute;z-index:1;left:0;right:0;bottom:0;margin:0;padding:11px var(--gutter);background:var(--orange);color:var(--wein);font-weight:800;font-size:1.15rem}
 .league-home .cover::after{bottom:44px}
@@ -100,9 +101,11 @@
 .league-pncw table{font-size:1.03rem}
 .league-pncw tbody tr:nth-child(even):not(:hover){background:#efdfb6}
 
+.cover-name{overflow-wrap:normal}
 @media(max-width:960px){.league-pncw .top-nav{display:block}.league-pncw .site-header{padding-block:6px}}
 @media(max-width:760px){
   .cover-brand{gap:44px}
+  .cover-name{font-size:min(1.7rem,7vw)}
   .cover-sun{width:84px;margin-left:4px}
   .league-home .cover{min-height:0;padding-block:64px 150px}
   .league-home .cover-brand{flex-direction:column;align-items:flex-start;gap:120px}
