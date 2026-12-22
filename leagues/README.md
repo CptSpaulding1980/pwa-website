@@ -15,7 +15,11 @@ Platzhalter in den HTML-Dateien: `{prefix}` = Website-Wurzel, `{league}` = Adres
 Auch der PWA-Rahmen lässt sich je Liga umgestalten: `.league-spw .site-header`, `.league-spw .top-nav`,
 `.league-spw .site-footer`, `.league-spw .content`, Seitenhintergrund über `body.league-spw`.
 Wichtige Bausteine: `.league-masthead`, `.league-nav`, `.league-champions`, `.league-champion`, `.league-shows`,
-`.league-best`, `.league-roster`, `.league-title-history`, `.event-header`, `.match-card`, `.league-belt`.
+`.league-best`, `.league-roster`, `.match-side` (`.side-a`/`.side-b`, `.won`/`.lost`/`.drew`), `.match-vs`, `.league-title-head`, `.league-current`, `.league-title-facts`, `.league-title-history`, `.league-title-matches`,
+`.league-stat` (`.stat-top`, `.stat-wins` …), `.event-header`, `.match-card`, `.league-belt`.
+
+`body.league-home` gibt es nur auf der Übersichtsseite. Beispiel für ein komplettes Design: `spw/` (Showa-Programmheft,
+Schriften über `tools/spw_fonts.sh`).
 
 Neue Liga: In MotW anlegen und einen Eintrag in `scripts/pwa/leagues.json` der Pipeline ergänzen
 (ohne Eintrag erscheint sie mit ihrem MotW-Namen und den Standardfarben).

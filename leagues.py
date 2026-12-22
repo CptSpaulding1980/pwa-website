@@ -8,10 +8,11 @@ from pathlib import Path
 import json
 import re
 import shutil
+from urllib.parse import quote
 
 BASE = '/other-leagues'
 THEMES = Path(__file__).resolve().parent / 'leagues'
-SUBNAV = [('Übersicht', ''), ('Shows', 'events/'), ('Titel', 'titles/'), ('Roster', 'roster/')]
+SUBNAV = [('Übersicht', ''), ('Shows', 'events/'), ('Titel', 'titles/'), ('Statistiken', 'statistics/'), ('Roster', 'roster/')]
 
 
 def load(vault):
@@ -29,6 +30,9 @@ def note_urls(leagues):
         urls[note + l['short']] = url
         urls[note + l['short'] + ' Titles'] = url + 'titles/'
         urls[note + l['short'] + ' Roster'] = url + 'roster/'
+        urls[note + l['short'] + ' Statistics'] = url + 'statistics/'
+        for t in l['titles']:
+            urls[note + 'Titles/' + t['name']] = url + 'titles/{}/'.format(t['slug'])
         for e in l['events']:
             urls[note + 'Events/' + e['note']] = url + 'events/{}/'.format(e['slug'])
     return urls
@@ -59,6 +63,20 @@ class Site:
             return escape(text, False)
         parts = re.split(r'(?<!\w)(' + '|'.join(map(re.escape, known)) + r')(?!\w)', text)
         return ''.join(self.person(p) if i % 2 else escape(p, False) for i, p in enumerate(parts))
+
+    def pairing(self, m):
+        """„A vs. B“ in Seiten zerlegt (Sieger/Verlierer als Klasse), damit eine Liga daraus eine Fight Card gestalten kann."""
+        prefix, sep, card = m['name'].rpartition(': ')
+        sides = card.split(' vs. ')
+        if len(sides) != 2 or not m['side_a'] or not m['side_b']:
+            return self.linked(m['name'], m['participants'])
+        won = set(m['winners'])
+        html = '<span class="match-prefix">{}</span> '.format(escape(prefix + sep.rstrip(), False)) if sep else ''
+        parts = []
+        for text, people, css in ((sides[0], m['side_a'], 'side-a'), (sides[1], m['side_b'], 'side-b')):
+            state = 'drew' if not won else 'won' if won & set(people) else 'lost'
+            parts.append('<span class="match-side {} {}">{}</span>'.format(css, state, self.linked(text, m['participants'])))
+        return html + ' <span class="match-vs">vs.</span> '.join(parts)
 
     def url(self, league, path=''):
         return '{}{}/{}/{}'.format(self.prefix, BASE, league['slug'], path)
@@ -111,7 +129,7 @@ class Site:
             masthead, escape(league['short']), nav, self.prefix, BASE, body)
         head = '<link rel="stylesheet" href="{}theme/style.css">'.format(self.url(league)) if (theme / 'style.css').is_file() else ''
         self.save('{}/{}'.format(league['slug'], path), '{} – {}'.format(title, league['short']) if title != league['name'] else title,
-                  html, 'league league-' + league['slug'], head)
+                  html, 'league league-' + league['slug'] + (' league-home' if path == '' else ''), head)
 
     def save(self, path, title, body, classes='', head=''):
         target = self.docs / BASE.strip('/') / path / 'index.html'
@@ -123,15 +141,7 @@ class Site:
         body = '<h1 class="league-title">{}</h1>\n'.format(escape(league['name'], False))
         if intro.is_file():
             body += '<div class="league-intro">{}</div>\n'.format(intro.read_text(encoding='utf-8').replace('{prefix}', self.prefix).replace('{league}', self.url(league).rstrip('/')))
-        cards = ''
-        for t in league['titles']:
-            r = t['reigns'][-1] if t['reigns'] else None
-            state = '<span class="league-holder">{}</span><span class="league-since">seit {} · {}</span>'.format(
-                self.champion(r), german(r['won']), number(r['defenses'], 'Verteidigung', 'Verteidigungen')) if r else '<span class="league-holder">Vakant</span>'
-            cards += '<article class="league-champion"><a class="league-title-link" href="{}#{}">{}</a>{}</article>'.format(
-                self.url(league, 'titles/'), t['slug'], escape(t['name'], False), state)
-        body += '<section class="league-champions"><h2>Champions</h2>{}</section>\n'.format(
-            '<div class="league-champion-grid">{}</div>'.format(cards) if cards else '<p class="league-empty">Noch kein Titelmatch im Archiv.</p>')
+        body += '<section class="league-champions"><h2>Champions</h2>{}</section>\n'.format(self.title_cards(league))
         best = sorted(((m, e) for e in own for m in e['matches']), key=lambda x: (-x[0]['rating'], x[1]['date']))[:5]
         body += '<div class="league-columns"><section class="league-shows"><h2>Letzte Shows</h2>{}</section>\n'.format(self.show_list(league, own[-8:]))
         if best:
@@ -139,21 +149,89 @@ class Site:
                 '<li><a href="{}">{}</a><span>{} · <span class="stars">{}</span></span></li>'.format(self.event_url(league, e), escape(m['name'], False), german(e['date']), m['stars']) for m, e in best) + '</ol></section>'
         self.write(league, '', league['name'], body + '</div>', '')
 
-    def titles(self, league):
-        body = '<h1>Titelgeschichte</h1>\n'
+    def title_cards(self, league):
+        cards = ''
         for t in league['titles']:
-            body += '<section class="league-title-history" id="{}"><h2>{}</h2>'.format(t['slug'], escape(t['name'], False))
-            if t['reigns']:
-                body += '<table><thead><tr>' + ''.join('<th scope="col">{}</th>'.format(h) for h in ('#', 'Champion', 'Gewonnen', 'Show', 'Gegen', 'Verloren', 'Tage', 'Verteidigungen')) + '</tr></thead><tbody>'
-                for i, r in reversed(list(enumerate(t['reigns'], 1))):
-                    body += '<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>'.format(
-                        i, self.champion(r), german(r['won']), self.event_link(league, r['event']), escape(r['defeated'], False),
-                        german(r['lost']) if r['lost'] else 'Amtierend', r['days'], r['defenses'])
-                body += '</tbody></table>'
-            else:
-                body += '<p>Vakant.</p>'
-            body += '</section>\n'
-        self.write(league, 'titles', 'Titel', body if league['titles'] else body + '<p class="league-empty">Noch kein Titelmatch im Archiv.</p>', 'titles/')
+            r = t['reigns'][-1] if t['reigns'] else None
+            state = '<span class="league-holder">{}</span><span class="league-since">seit {} · {}</span>'.format(
+                self.champion(r), german(r['won']), number(r['defenses'], 'Verteidigung', 'Verteidigungen')) if r else '<span class="league-holder">Vakant</span>'
+            cards += '<article class="league-champion">{}<a class="league-title-link" href="{}">{}</a>{}</article>'.format(
+                self.belt(t), self.url(league, 'titles/{}/'.format(t['slug'])), escape(t['name'], False), state)
+        return '<div class="league-champion-grid">{}</div>'.format(cards) if cards else '<p class="league-empty">Noch kein Titel im Archiv.</p>'
+
+    def belt(self, t):
+        return '<img class="league-belt-image" src="{}" alt="" width="1000" height="480">'.format(
+            quote(self.logo('Championships/' + t['image']), safe='/')) if t['image'] else ''
+
+    @staticmethod
+    def table(headers, rows, css=''):
+        """rows: fertige HTML-Zellen"""
+        return '<table{}><thead><tr>{}</tr></thead><tbody>{}</tbody></table>'.format(
+            ' class="{}"'.format(css) if css else '', ''.join('<th scope="col">{}</th>'.format(h) for h in headers),
+            ''.join('<tr>{}</tr>'.format(''.join('<td>{}</td>'.format(c) for c in r)) for r in rows))
+
+    def titles(self, league):
+        self.write(league, 'titles', 'Titel', '<h1>Championships</h1>\n' + self.title_cards(league), 'titles/')
+        for t in league['titles']:
+            self.title(league, t)
+
+    def title(self, league, t):
+        """Aufbau wie /championships/<titel>/ der PWA: Champion, Statistiken, History, Title Matches."""
+        body = '<div class="league-title-head">{}<h1>{}</h1></div>\n'.format(self.belt(t), escape(t['name'], False))
+        if t['reigns']:
+            r, last = t['reigns'][-1], t['last_defense']
+            body += '<section class="league-current"><p>Current Champion: <strong>{}</strong></p><ul><li>Won: {} ({}), {}</li><li>Defenses: {}</li><li>Last Defense: {}</li></ul></section>\n'.format(
+                self.champion(r), german(r['won']), self.event_link(league, r['event']), number(r['days'], 'Tag', 'Tage'), r['defenses'],
+                '{} ({})'.format(german(last['date']), self.event_link(league, last)) if last else 'keine')
+            body += '<section class="league-title-facts"><h2>Statistiken</h2>' + self.table(('Kategorie', 'Wert'), [
+                ('<strong>{}</strong>'.format(k), '{} ({})'.format(' &amp; '.join(map(self.person, names)), v) if names else v) for k, names, v in t['facts']]) + '</section>\n'
+            body += '<section class="league-title-history"><h2>History</h2>' + self.table(('Champion', 'Won', 'Lost', 'Days', 'Defenses'), [
+                (self.champion(r), german(r['won']), german(r['lost']) if r['lost'] else 'Current', r['days'], r['defenses']) for r in reversed(t['reigns'])]) + '</section>\n'
+        else:
+            body += '<section class="league-current"><p><strong>Vakant</strong></p></section>\n'
+        bouts = [(e, i, m) for e in league['events'] for i, m in enumerate(e['matches'], 1) if m['title'] == t['name']]
+        body += '<section class="league-title-matches"><h2>Title Matches</h2>{}</section>\n'.format(self.table(('Date', 'Show', 'Match', 'Rating', 'Rating (★)'), [
+            (german(e['date']), self.event_link(league, e), self.linked(m['name'], m['participants']) + (' <span class="league-change">Titelwechsel</span>' if m['title_change'] else ''),
+             m['rating'], '<span class="stars">{}</span>'.format(m['stars'])) for e, i, m in reversed(bouts)]) if bouts else '<p class="league-empty">Dieser Titel wurde im Archiv noch nicht ausgekämpft.</p>')
+        self.write(league, 'titles/' + t['slug'], t['name'], body, 'titles/')
+
+    def statistics(self, league):
+        st = league['stats']
+        body = '<h1>Statistiken</h1>\n'
+        if not st:
+            return self.write(league, 'statistics', 'Statistiken', body + '<p class="league-empty">Noch keine Show im Archiv.</p>', 'statistics/')
+        de = lambda x: str(x).replace('.', ',')
+        body += '<p>{} bis {}. Gezählt sind nur Shows dieser Liga.</p>\n'.format(german(st['first']), german(st['last']))
+        cards = (('Shows', st['shows'], number(st['wrestlers'], 'Wrestler', 'Wrestler')), ('Matches', st['matches'], '{} Minuten im Ring'.format(st['total'])),
+                 ('Ø Rating', de(st['rating']), 'über alle Matches'), ('Ø Matchdauer', st['duration'] or '–', 'Minuten'),
+                 ('Saubere Siege', '{}%'.format(round(100 * st['clean'] / st['matches'])), '{} DQ/Count Out, {} Unentschieden'.format(st['dq'], st['draws'])))
+        body += '<dl class="statistics-grid">' + ''.join('<div class="statistics-card"><dt>{}</dt><dd>{}</dd><span>{}</span></div>'.format(*c) for c in cards) + '</dl>\n'
+        found = {(e['slug'], i): (e, m) for e in league['events'] for i, m in enumerate(e['matches'], 1)}
+
+        def matches(refs):
+            return self.table(('#', 'Datum', 'Show', 'Match', 'Rating', 'Sterne', 'Dauer'), [
+                (n, german(e['date']), self.event_link(league, e), self.linked(m['name'], m['participants']), m['rating'], '<span class="stars">{}</span>'.format(m['stars']), m['time'])
+                for n, (e, m) in enumerate((found[tuple(r)] for r in refs), 1)], 'league-numbered')
+
+        def people(rows):
+            return self.table(('#', 'Wrestler', 'Matches', 'W', 'L', 'D', 'Win %', 'Ø Rating'), [
+                (n, self.person(r['name']), r['matches'], r['wins'], r['losses'], r['draws'], '{}%'.format(r['pct']), de(r['avg'])) for n, r in enumerate(rows, 1)], 'league-numbered league-figures')
+
+        def pairs(headers, rows):
+            return self.table(headers, [(escape(k, False), v) for k, v in rows], 'league-pairs')
+        parts = [('stat-top', 'Beste Matches', matches(st['top']))]
+        if st['matches'] > 5:  # bei wenigen Matches stünde zweimal dieselbe Liste da
+            parts += [('stat-long', 'Längste Matches', matches(st['longest'])), ('stat-short', 'Kürzeste Matches', matches(st['shortest']))]
+        parts.append(('stat-wins', 'Meiste Siege', people(st['wins'])))
+        if st['pct']:
+            parts.append(('stat-pct', 'Beste Siegquote', '<p>Ab 3 Matches.</p>' + people(st['pct'])))
+        if st['best']:
+            parts.append(('stat-best', 'Bester Matchschnitt', '<p>Durchschnittliches Rating der eigenen Matches, ab 3 Matches.</p>' + people(st['best'])))
+        body += ''.join('<section class="league-stat {}"><h2>{}</h2>{}</section>\n'.format(*p) for p in parts)
+        body += '<div class="league-columns league-even"><section class="league-stat stat-moves"><h2>Häufigste Siegaktionen</h2>{}</section>'.format(pairs(('Aktion', 'Siege'), st['moves']))
+        body += '<section class="league-stat stat-venues"><h2>Hallen</h2>{}</section></div>\n'.format(pairs(('Halle', 'Shows'), st['venues']))
+        body += '<section class="league-stat stat-years"><h2>Jahre</h2>{}</section>\n'.format(self.table(('Jahr', 'Shows', 'Matches', 'Ø Rating'), [(y['year'], y['shows'], y['matches'], de(y['avg'])) for y in st['years']], 'league-pairs'))
+        self.write(league, 'statistics', 'Statistiken', body, 'statistics/')
 
     def event(self, league, e):
         body = '<h1>{}</h1>\n<div class="event-header"><div class="event-meta"><strong>Datum:</strong> {}<br><strong>Halle:</strong> {}{}</div></div>\n<h2>Matches</h2>\n'.format(
@@ -164,7 +242,7 @@ class Site:
             extra += '<div class="league-note">{}</div>'.format(escape(m['notes'], False)) if m['notes'] else ''
             body += ('<div class="match-card"><span class="match-number">#{}</span><div class="match-details">{}<div class="match-name">{}</div><div class="match-finish">{}</div>{}'
                      '<div class="match-meta"><span class="match-time">{}</span><span class="match-rating"><span class="stars">{}</span></span></div></div></div>\n').format(
-                i, badge, self.linked(m['name'], m['participants']), escape(m['finish'], False), extra, m['time'], m['stars'])
+                i, badge, self.pairing(m), escape(m['finish'], False), extra, m['time'], m['stars'])
         self.write(league, 'events/' + e['slug'], e['name'], body)
 
     def build(self):
@@ -180,10 +258,11 @@ class Site:
             self.overview(l, own)
             self.write(l, 'events', 'Shows', '<h1>Alle Shows</h1>\n' + self.show_list(l, own), 'events/')
             self.titles(l)
+            self.statistics(l)
             self.write(l, 'roster', 'Roster', '<h1>Roster &amp; Bilanzen</h1>\n<p>Nur Matches auf Shows dieser Liga. Auftritte auf PWA-Shows stehen im PWA-Profil.</p>\n' + self.roster_table(l['roster']), 'roster/')
             for e in own:
                 self.event(l, e)
-            pages += 4 + len(own)
+            pages += 5 + len(own) + len(l['titles'])
             tiles += '<a class="league-tile" href="{}">{}<span><strong>{}</strong><span>{}</span></span></a>'.format(
                 self.url(l), '<img src="{}" alt="" width="110" height="110">'.format(self.logo(l['logo'])) if l['logo'] else '', escape(l['name'], False),
                 '{} · {}'.format(number(len(own), 'Show', 'Shows'), number(matches, 'Match', 'Matches')) if own else 'Noch keine Show')

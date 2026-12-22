@@ -161,6 +161,18 @@ h1 img{display:block;width:min(360px,100%);max-height:180px;object-fit:contain;m
 .league-champion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
 .league-champion{display:flex;flex-direction:column;gap:8px;padding:20px;background:var(--league-bg);color:var(--league-ink)}
 .league-title-link{color:var(--league-highlight);font-size:.92rem}
+.league-belt-image{display:block;width:100%;height:auto;margin-bottom:6px}
+.league-title-head{display:flex;align-items:center;gap:32px;margin-bottom:12px}
+.league-title-head .league-belt-image{width:min(420px,42%);margin:0}
+.league-title-head h1{margin:0;min-width:0}
+.league-current{font-size:1.1rem}
+.league-change{margin-left:8px;color:var(--league-accent);font-size:.85em;font-weight:bold}
+.league-even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.league .statistics-card{border-color:var(--league-accent)}
+.league-pairs{min-width:0}
+.league-pairs :is(th,td):not(:first-child),.league-figures :is(th,td):nth-child(n+3){text-align:right}
+.league-numbered td:first-child{font-weight:bold;color:var(--league-accent)}
+@media(min-width:761px){.league .table-scroll td{white-space:normal}}
 .league-holder{font-size:1.2rem;font-weight:bold;line-height:1.35}
 .league-since,.league-best span,.league-note,.league-empty{font-size:.92rem}
 .league-columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 4vw}
@@ -223,7 +235,9 @@ td:has(a){min-width:140px}
   .nav-links{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
   .nav-links a{justify-content:center;min-height:44px;font-size:clamp(.77rem,3.6vw,.95rem)}
   .nav-links a:last-child{grid-column:1/-1}
-  .league-columns{grid-template-columns:1fr}
+  .league-columns{grid-template-columns:minmax(0,1fr)}
+  .league-title-head{flex-direction:column;align-items:flex-start;gap:12px}
+  .league-title-head .league-belt-image{width:min(420px,100%)}
   .league-brand{gap:16px}
   .league-nav{gap:0 20px}
   .league-back{margin-left:0}

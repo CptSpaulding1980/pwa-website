@@ -1,7 +1,199 @@
-/* Showa Pro Wrestling: gilt nur für /other-leagues/spw/. Grundfarben aus dem Liga-Logo. */
+/* Showa Pro Wrestling als Programmheft der frühen 80er: drei Druckfarben auf vergilbtem Papier,
+   rotes Titelblatt mit Strahlen, senkrechte Mincho, Fight Card mit roter und blauer Ecke.
+   Gilt nur für /other-leagues/spw/. Schriften: tools/spw_fonts.sh */
+@font-face{font-family:"SPW Slab";src:url("slab.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"SPW Mincho";src:url("mincho-black.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"SPW Serif";src:url("serif-medium.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"SPW Serif";src:url("serif-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+
 .league-spw {
-  --league-bg:#a3121a;         /* Kopf, Champion-Kacheln, Tabellenkopf */
-  --league-ink:#fdf6e3;        /* Schrift darauf */
-  --league-accent:#1c1414;     /* Linien, Matchnummern */
-  --league-highlight:#f0c558;  /* aktive Navigation, Titelnamen */
+  --ink:#1c1511;
+  --sheet:#eee0bf;
+  --light:#f8efd8;
+  --vermilion:#b3141c;
+  --deep:#8c0d15;
+  --indigo:#1f3c70;
+  --yellow:#efb82e;
+  --rule:#bba982;
+  --mincho:"SPW Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  /* Werte, die main.css benutzt */
+  --display:"SPW Slab","SPW Mincho",Rockwell,serif;
+  --navy:var(--ink); --red:var(--vermilion); --gold:var(--yellow); --paper:var(--sheet); --panel:var(--light);
+  --muted:#5e4c3a; --line:var(--rule);
+  --league-bg:var(--vermilion); --league-ink:var(--light); --league-accent:var(--vermilion); --league-highlight:var(--yellow);
+  color:var(--ink);
+  font-family:"SPW Serif","Hiragino Mincho ProN",Georgia,serif;
+  background-color:var(--sheet);
+  background-image:radial-gradient(#a8895733 .7px,transparent .9px);
+  background-size:5px 5px;
+}
+
+/* PWA-Rahmen: schmaler schwarzer Streifen über dem Heft */
+.league-spw .site-header,.league-spw .top-nav{background:var(--ink);color:var(--light);align-self:stretch}
+.league-spw .top-nav{display:flex;align-items:center;justify-content:flex-end}
+.league-spw .brand-logo{width:44px;height:44px}
+.league-spw .brand-lockup{margin-left:0;gap:10px}
+.league-spw .brand-wordmark strong{font:400 1.2rem/1.2 Impact,Anton,sans-serif}
+.league-spw .brand-wordmark .eyebrow{display:none}
+.league-spw .top-nav a:hover,.league-spw .top-nav a[aria-current]{color:var(--yellow)}
+.league-spw .content{border-top:0}
+.league-spw .site-footer{background:var(--ink)}
+.league-spw .site-footer::before{content:"完" / "";display:block;font:400 2.6rem/1.2 var(--mincho);color:var(--vermilion)}
+
+/* Titelblatt */
+.league-spw .league-masthead{padding:0;background:var(--vermilion)}
+.cover {
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  min-height:220px;padding:28px calc(var(--gutter) + 64px) 28px var(--gutter);
+  background:
+    radial-gradient(circle at 50% 50%,#1c151173 1.6px,transparent 2px) 0 0/8px 8px,
+    repeating-conic-gradient(from 0deg at 18% 50%,var(--vermilion) 0 6deg,var(--deep) 6deg 12deg);
+}
+/* Raster läuft nach oben aus, wie ein grob gedruckter Verlauf */
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,transparent,var(--vermilion) 85%);mix-blend-mode:lighten;opacity:.75}
+.cover>*{position:relative}
+.cover-brand,.cover-facts{grid-column:1}
+.cover-kanji{grid-column:2}
+.cover-brand{display:flex;align-items:center;gap:clamp(18px,3vw,44px);text-decoration:none;color:var(--light)}
+.cover-brand:hover{text-decoration:none}
+.cover-logo{width:clamp(110px,12vw,164px);flex:none}
+.cover-name{font:400 clamp(1.7rem,3.8vw,3.3rem)/1.02 "SPW Slab",Rockwell,serif;text-transform:uppercase;text-shadow:.055em .055em 0 var(--ink)}
+.cover-facts{display:none}
+.cover-kanji {
+  writing-mode:vertical-rl;margin-left:24px;
+  font:400 clamp(1.5rem,2.3vw,2.1rem)/1 var(--mincho);color:var(--light);
+}
+.cover .cover-spine {
+  position:absolute;top:0;bottom:0;right:0;width:46px;display:flex;align-items:center;justify-content:center;
+  writing-mode:vertical-rl;background:var(--ink);color:var(--yellow);font:700 1rem/1 "SPW Serif",serif;letter-spacing:.3em;
+}
+.league-home .cover{min-height:min(620px,72vh);grid-template-rows:1fr auto;padding-block:40px 0;background:
+    radial-gradient(circle at 50% 50%,#1c151173 1.6px,transparent 2px) 0 0/8px 8px,
+    repeating-conic-gradient(from 0deg at calc(var(--gutter) + clamp(150px,24vw,330px)/2) 44%,var(--vermilion) 0 6deg,var(--deep) 6deg 12deg)}
+.league-home .cover-brand{gap:clamp(20px,4vw,64px)}
+.league-home .cover-logo{width:clamp(150px,24vw,330px)}
+.league-home .cover-name{font-size:clamp(2.1rem,6vw,5.6rem)}
+.league-home .cover-name span{display:block}
+.league-home .cover-kanji{grid-row:1/3;align-self:center;font-size:clamp(3rem,min(7vw,10.5vh),6.2rem);text-shadow:-.05em .05em 0 var(--ink);padding-bottom:40px}
+.league-home .cover-facts {
+  display:block;justify-self:start;margin:28px 0 0 calc(-1 * var(--gutter));padding:12px 48px 12px var(--gutter);
+  background:var(--yellow);color:var(--ink);font-weight:700;font-size:1.1rem;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%);
+}
+
+/* Inhaltsverzeichnis */
+.league-spw .league-nav{background:var(--ink);border-bottom:0;gap:0 34px}
+.league-spw .league-nav a{gap:9px;min-height:54px}
+.league-spw .league-nav a::before{color:var(--yellow);font:400 1rem/1 var(--mincho)}
+.league-spw .league-nav a:nth-child(1)::before{content:"表紙" / ""}
+.league-spw .league-nav a:nth-child(2)::before{content:"大会" / ""}
+.league-spw .league-nav a:nth-child(3)::before{content:"王座" / ""}
+.league-spw .league-nav a:nth-child(4)::before{content:"記録" / ""}
+.league-spw .league-nav a:nth-child(5)::before{content:"選手" / ""}
+.league-spw .league-nav a:hover,.league-spw .league-nav a[aria-current]{box-shadow:inset 0 -5px var(--vermilion)}
+
+/* Überschriften mit rotem Kanji-Schild */
+.league-spw .league-body{padding-top:36px}
+.league-spw .league-body :is(h1,h2){text-transform:none;letter-spacing:0}
+.league-spw .league-body h1{font-size:clamp(1.9rem,4vw,3.3rem);line-height:1.2;margin-top:0}
+.league-spw .league-body h2{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.1vw,1.8rem);margin:0 0 18px;padding-bottom:10px;border-bottom:3px double var(--ink)}
+.league-spw .league-body h2::before{flex:none;padding:7px 9px;background:var(--vermilion);color:var(--light);font:400 1.15rem/1 var(--mincho)}
+.league-champions h2::before{content:"王者" / ""}
+.league-shows h2::before{content:"大会記録" / ""}
+.league-best h2::before{content:"名勝負" / ""}
+.league-title-history h2::before{content:"王座変遷" / ""}
+.league-title-facts h2::before,.league-stat h2::before{content:"記録" / ""}
+.league-title-matches h2::before{content:"選手権試合" / ""}
+.stat-top h2::before{content:"名勝負" / ""}
+.stat-long h2::before,.stat-short h2::before{content:"時間" / ""}
+.stat-wins h2::before,.stat-pct h2::before,.stat-best h2::before{content:"選手" / ""}
+.stat-moves h2::before{content:"決定力" / ""}
+.stat-venues h2::before{content:"会場" / ""}
+.event-header+h2::before{content:"対戦表" / ""}
+.league-spw .league-champions{margin-bottom:52px}
+.league-spw .league-body section:is([class*="league-title"],.league-stat){margin-bottom:48px}
+.league-spw .league-current{margin:0 0 44px;padding:20px 28px;max-width:760px;background:var(--light);border:1px solid var(--ink);outline:5px solid var(--yellow);outline-offset:-7px}
+.league-spw .league-current ul{padding-left:1.2em;margin-bottom:0}
+.league-spw .league-current strong{font:400 1.35rem/1.3 var(--display)}
+.league-spw .league-title-head h1{margin:0}
+.league-spw .statistics-card{border:1px solid var(--ink);border-top:10px solid var(--vermilion)}
+
+/* Champions: Urkunde mit Goldrand */
+.league-spw .league-champion{background:var(--light);color:var(--ink);border:1px solid var(--ink);outline:5px solid var(--yellow);outline-offset:-7px;padding:26px;text-align:center;align-items:center}
+.league-spw .league-title-link{color:var(--vermilion);font-weight:700}
+.league-spw .league-holder{font:400 1.35rem/1.3 var(--display)}
+
+/* Showliste und beste Matches */
+.league-spw .event-link{grid-template-columns:118px minmax(0,1fr) auto;border-bottom:1px solid var(--rule)}
+.league-spw .event-date{font-weight:700;font-size:1.05rem;color:var(--vermilion)}
+.league-spw .event-title{font-size:1.2rem}
+.league-spw .event-link:hover,.league-spw tbody tr:hover{background:#f7dfa0}
+.league-spw .league-best ol{list-style:none;padding:0;counter-reset:rang}
+.league-spw .league-best li{counter-increment:rang;position:relative;padding:12px 0 12px 52px;border-color:var(--rule)}
+.league-spw .league-best li::before{content:counter(rang,cjk-ideographic) / "";position:absolute;left:4px;top:13px;font:400 1.7rem/1 var(--mincho);color:var(--vermilion)}
+.league-spw .stars{color:var(--vermilion)}
+
+/* Showseite: Kopf wie ein Eintrittskarten-Abschnitt */
+.league-spw .event-header{background:var(--light);color:var(--ink);border:1px solid var(--ink);border-left:14px solid var(--vermilion);padding:20px 28px;margin:0 0 44px;max-width:640px}
+.league-spw .event-meta strong{display:inline-block;min-width:4.6em;color:var(--vermilion)}
+
+/* Fight Card: rote Ecke gegen blaue Ecke */
+.league-spw .league-body{counter-reset:kampf}
+.league-spw .match-card{counter-increment:kampf;display:block;padding:0;margin:0 0 30px;border:2px solid var(--ink);background:var(--light)}
+.league-spw .match-number{display:block;min-width:0;padding:7px 14px;background:var(--ink);color:var(--light);font-size:0;text-align:center}
+.league-spw .match-number::before{content:"第" counter(kampf,cjk-ideographic) "試合" / "Match " counter(kampf);font:400 1.1rem/1.3 var(--mincho);letter-spacing:.12em}
+.league-spw .match-card:last-child .match-number{background:var(--yellow);color:var(--ink)}
+.league-spw .match-card:last-child .match-number::before{content:"メインイベント" / "Main Event";font-size:1.35rem}
+.league-spw .match-details{text-align:center;padding-bottom:18px}
+.league-spw .league-belt{display:block;margin:0;padding:8px;background:var(--vermilion)}
+.league-spw .match-name{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);font:400 clamp(1.1rem,2.3vw,1.75rem)/1.2 var(--display);margin-bottom:16px}
+.league-spw .match-name:not(:has(.match-side)){display:block;padding:22px 16px 0}
+.league-spw .match-prefix{grid-column:1/-1;padding:10px 14px;font:700 1rem/1.4 "SPW Serif",serif;border-bottom:1px solid var(--ink)}
+.match-side{min-width:0}
+.league-spw .match-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px 14px;color:var(--light)}
+.league-spw .side-a{background:var(--vermilion)}
+.league-spw .side-b{background:var(--indigo)}
+.league-spw .match-side::before{font:400 1.5rem/1 var(--mincho)}
+.league-spw .match-side.won::before{content:"○" / "Sieger:";color:var(--yellow);-webkit-text-stroke:2px}
+.league-spw .match-side.lost::before{content:"●" / "Verlierer:";color:var(--ink)}
+.league-spw .match-side.drew::before{content:"△" / "Unentschieden:"}
+.league-spw .match-vs{display:grid;place-items:center;padding:0 16px;font-size:1.25rem;text-transform:uppercase}
+.league-spw :is(.match-finish,.league-note){padding:0 18px;color:var(--ink)}
+.league-spw .match-meta{justify-content:center;margin-top:10px}
+.league-spw .match-time{font-weight:700;color:var(--ink)}
+
+/* Tabellen: feine Druckerlinien statt Kacheln */
+.league-spw .table-scroll{border:2px solid var(--ink)}
+.league-spw table{background:var(--light)}
+.league-spw th{background:var(--ink);color:var(--light)}
+.league-spw :is(th,td){border-bottom:1px solid var(--rule)}
+.league-spw td:first-child{font-weight:700}
+.league-spw tbody tr:nth-child(even):not(:hover){background:#f0e3c3}
+.league-spw .league-roster :is(th,td):not(:first-child){text-align:right}
+
+@media(max-width:960px){
+  .league-spw .site-header{padding-block:6px}
+  .league-spw .top-nav{display:block}
+}
+@media(max-width:760px){
+  .cover{min-height:0;padding:20px 58px 20px var(--gutter)}
+  .cover .cover-spine{width:34px;font-size:.78rem;letter-spacing:.12em}
+  .cover-logo{width:84px}
+  .cover-name{font-size:1.45rem}
+  .cover-kanji{display:none}
+  .league-home .cover{min-height:0;padding-block:26px 0}
+  .league-home .cover-brand{flex-direction:column;align-items:flex-start;gap:16px}
+  .league-home .cover-logo{width:min(150px,40vw)}
+  .league-home .cover-name{font-size:clamp(1.6rem,9.2vw,3rem)}
+  .league-home .cover-kanji{display:block;margin-left:6px;font-size:clamp(2.2rem,11vw,3.6rem)}
+  .league-home .cover-facts{font-size:.92rem;padding-right:34px;grid-column:1/-1;margin-top:20px}
+  .league-home .cover-kanji{grid-row:1}
+  .league-spw .league-nav{gap:0 18px}
+  .league-spw .league-body h2{flex-wrap:wrap}
+  .league-spw .league-nav a{gap:6px;min-height:46px}
+  .league-spw .league-nav a:nth-child(-n+5)::before{display:none}
+  .league-spw .event-link{grid-template-columns:1fr auto}
+  .league-spw .match-name{grid-template-columns:1fr}
+  .league-spw .match-vs{padding:8px}
+  .league-spw .match-side{padding:16px 12px}
 }
