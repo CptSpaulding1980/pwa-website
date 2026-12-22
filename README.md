@@ -46,6 +46,12 @@ are kept for reference only; they are no longer called.
 Their results never enter the PWA statistics, titles or PWI. Each league has its own design folder:
 see `leagues/README.md`.
 
+## Belts next to champions
+
+The roster (`/wrestlers/`) and the PWI ranking show a small belt next to each current holder
+(`current_champions()` in `build.py`). Holders come from the title notes; the members behind a team
+name come from the "Aktuelle Champions" table of the PWI note. Icons: `assets/belts/`.
+
 ## Videos
 
 The homepage video is Hendrik's explicitly designated Nextcloud fileid **449397**

@@ -563,6 +563,53 @@ def markdown_to_html(text):
     return '\n'.join(result)
 
 
+# Belt icons (small crops of the title art) live in assets/belts/ and are copied to docs/img/belts/.
+BELT_ICONS = {'PWA World Heavyweight Championship': 'world', 'PWA International Championship': 'international',
+              'PWA Junior Heavyweight Championship': 'junior', 'PWA World Tag Team Championship': 'tag-team'}
+
+
+def current_champions(vault=None):
+    """Return {wrestler slug: [title, ...]} for the current holders.
+
+    The title notes name the champion. For a team they only hold the team name; the members
+    who really hold the belts are in the "Aktuelle Champions" table of the PWI note.
+    """
+    vault = vault or VAULT
+    pwi_file = vault / "Statistiken" / "PWI Power Ranking.md"
+    pwi = pwi_file.read_text(encoding='utf-8') if pwi_file.exists() else ''
+    holders = {}
+    for title in BELT_ICONS:
+        note = vault / "Championships" / (title + ".md")
+        if not note.exists():
+            continue
+        current = re.search(r'^Current Champion:\s*\**\[\[([^\]|]+)', note.read_text(encoding='utf-8'), re.M)
+        if not current or current.group(1).strip().lower() == 'vacant':
+            continue
+        names = [current.group(1).strip()]
+        if not (vault / "Wrestler" / (names[0] + ".md")).exists():
+            row = re.search(r'^\|\s*(?:PWA )?' + re.escape(title[4:]) + r'\s*\|\s*\[\[([^\]]+)\]\]', pwi, re.M)
+            names = [n.strip() for n in row.group(1).split(',')] if row else []
+        for name in names:
+            holders.setdefault(slugify(name), []).append(title)
+    return holders
+
+
+def render_belts(titles, prefix=PREFIX):
+    if not titles:
+        return ''
+    return '<span class="belts">' + ''.join(
+        '<a class="belt" href="{p}/championships/{s}/" aria-label="{n}" data-tip="{n}"><img src="{p}/img/belts/{i}.png" alt="" height="22" loading="lazy"></a>'.format(
+            p=prefix, s=slugify(t), i=BELT_ICONS[t], n=html_escape(re.sub('Championship$', 'Champion', t), quote=True))
+        for t in titles) + '</span>'
+
+
+def pwi_name(cell, champions):
+    """Current champions get their belts in place of the note's generic trophy."""
+    slug = re.search(r'/wrestlers/([^/"]+)/', cell)
+    belts = render_belts(champions.get(slug.group(1))) if slug else ''
+    return cell.replace('🏆', '').rstrip() + belts if belts else cell
+
+
 def parse_pwi_tables(body):
     """Return the wrestler tables of the PWI note as separate (heading, rows) pairs.
 
@@ -588,7 +635,7 @@ def parse_pwi_tables(body):
     return [(title, rows) for title, rows in tables if rows]
 
 
-def render_pwi(tables):
+def render_pwi(tables, champions=None):
     """Render the overall ranking first, then each yearly ranking under its own heading."""
     html = breadcrumb('Rankings', '/rankings/pwi-500/', 'PWI Power Ranking')
     for index, (heading, rows) in enumerate(tables):
@@ -602,7 +649,7 @@ def render_pwi(tables):
         html += '<th>#</th><th>Wrestler</th><th>W</th><th>L</th><th>D</th><th>Pct</th><th>Stars</th><th>Pts</th>'
         html += '</tr></thead>\n<tbody>\n'
         html += '\n'.join(
-            '<tr><td class="pwi-rank">{}</td><td class="pwi-name">{}</td>'.format(*row[:2])
+            '<tr><td class="pwi-rank">{}</td><td class="pwi-name">{}</td>'.format(row[0], pwi_name(row[1], champions or {}))
             + ''.join('<td>{}</td>'.format(cell) for cell in row[2:]) + '</tr>'
             for row in rows)
         html += '\n</tbody>\n</table>\n</div>\n'
@@ -617,7 +664,7 @@ def process_rankings():
         out_sub = DOCS / "rankings" / "pwi-500"
         out_sub.mkdir(parents=True, exist_ok=True)
         (out_sub / "index.html").write_text(
-            html_page('PWI Power Ranking', render_pwi(parse_pwi_tables(body))), encoding='utf-8')
+            html_page('PWI Power Ranking', render_pwi(parse_pwi_tables(body), current_champions())), encoding='utf-8')
 
     from match_statistics import collect, render, ROUTES
     statistics = collect(VAULT, REPO / 'content/published-legacy.json')
@@ -683,14 +730,17 @@ def generate_index_pages(events, wrestlers, champs):
     body = breadcrumb('', None, 'Wrestlers')
     body += '<h1>Wrestler Index</h1>\n'
     groups = {}
+    champions = current_champions()
     for w in sorted(wrestlers, key=lambda x: x['name']):
         letter = w['name'][0].upper()
         groups.setdefault(letter, []).append(w)
     for letter in sorted(groups.keys()):
         body += '<h2>{}</h2>\n<div class="wrestler-grid">\n'.format(letter)
         for w in groups[letter]:
-            body += '<a href="{p}/wrestlers/{s}/" class="wrestler-card">{n}</a>\n'.format(
+            card = '<a href="{p}/wrestlers/{s}/" class="wrestler-card">{n}</a>'.format(
                 p=PREFIX, s=w['slug'], n=w['name'])
+            belts = render_belts(champions.get(w['slug']))
+            body += ('<div class="champion-entry">' + card + belts + '</div>' if belts else card) + '\n'
         body += '</div>\n'
     (DOCS / "wrestlers" / "index.html").write_text(html_page('Wrestler Index', body), encoding='utf-8')
 
@@ -743,6 +793,13 @@ def publish_styles():
         shutil.copy2(REPO / 'assets' / 'styles' / name, target / name)
 
 
+def publish_belts():
+    target = DOCS / 'img' / 'belts'
+    target.mkdir(parents=True, exist_ok=True)
+    for icon in BELT_ICONS.values():
+        shutil.copy2(REPO / 'assets' / 'belts' / (icon + '.png'), target / (icon + '.png'))
+
+
 def full_pipeline_preview():
     """Full build from the Obsidian vault (release entrypoint since 21.12.2026)."""
     print("=== PWA Data Pipeline ===")
@@ -750,6 +807,7 @@ def full_pipeline_preview():
 
     print("Copying images...")
     copy_images()
+    publish_belts()
     print("  -> Done")
 
     import leagues

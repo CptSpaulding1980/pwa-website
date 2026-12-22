@@ -131,6 +131,17 @@ blockquote{margin:1rem 0;padding:1rem;border-left:4px solid var(--red);backgroun
 .stars{color:#855607;letter-spacing:1px}
 .wrestler-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:10px;border-top:3px solid var(--navy);padding-top:12px}
 .wrestler-card{background:var(--panel);border-left:4px solid var(--red);padding:12px;font-weight:bold;text-decoration:none}
+/* Belts next to the current champions (roster and PWI ranking) */
+.belts{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle}
+.belt{position:relative;display:inline-flex;line-height:0}
+.belt img{width:auto;height:22px;max-width:none;transition:transform .2s}
+.belt:hover img,.belt:focus-visible img{transform:scale(1.3)}
+.belt::after{content:attr(data-tip);display:none;position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;padding:6px 9px;background:var(--navy);color:var(--gold);font:bold .75rem/1.2 Arial,sans-serif;white-space:nowrap;pointer-events:none}
+.belt:hover::after,.belt:focus-visible::after{display:block}
+.champion-entry{position:relative;display:grid}
+.champion-entry .wrestler-card{padding-right:64px}
+.champion-entry .belts{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin:0}
+.champion-entry .belt::after{left:auto;right:0}
 .content div[style*="display: flex"]{flex-wrap:wrap;max-width:100%;background:var(--panel);padding:20px;border-top:4px solid var(--red)}
 .content div[style*="display: flex"]>div{min-width:0}
 .content div[style*="display: flex"]>img{object-fit:contain;max-height:330px}
