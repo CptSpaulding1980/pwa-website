@@ -1,7 +1,112 @@
-/* Championship Wrestling: gilt nur für /other-leagues/cwc/. Grundfarben aus dem Liga-Logo. */
+/* Championship Wrestling als Fernsehsendung aus Toronto, 1982: dunkles Studio, geschwungene Streifen,
+   Ergebnisse wie eine Bildschirmtafel. Gilt nur für /other-leagues/cwc/. Schriften: tools/league_fonts.sh */
+@font-face{font-family:"CWC Display";src:url("display.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"CWC Text";src:url("text.woff2") format("woff2");font-weight:100 900;font-display:swap}
+
 .league-cwc {
-  --league-bg:#1d1d20;         /* Kopf, Champion-Kacheln, Tabellenkopf */
-  --league-ink:#ffffff;        /* Schrift darauf */
-  --league-accent:#a8272c;     /* Linien, Matchnummern */
-  --league-highlight:#f0b6b0;  /* aktive Navigation, Titelnamen */
+  --studio:#141216;
+  --deck:#221d24;
+  --white:#f3efe9;
+  --rot:#e3262e;
+  --lachs:#ff9d92;
+  --display:"CWC Display","Arial Rounded MT Bold",sans-serif;
+  --navy:var(--studio); --red:var(--lachs); --gold:var(--lachs); --paper:var(--white); --panel:var(--deck);
+  --muted:#c3b8c0; --line:#4b414e;
+  --league-bg:var(--deck); --league-ink:var(--white); --league-accent:var(--rot); --league-highlight:var(--lachs);
+  color:var(--white);
+  font-family:"CWC Text",Futura,"Century Gothic",sans-serif;font-size:1.06rem;
+  background:var(--studio);
 }
+.league-cwc .site-header,.league-cwc .top-nav{background:var(--studio);color:var(--white);align-self:stretch}
+.league-cwc .top-nav{display:flex;align-items:center;justify-content:flex-end}
+.league-cwc .brand-logo{width:44px;height:44px}
+.league-cwc .brand-lockup{margin-left:0;gap:10px}
+.league-cwc .brand-wordmark strong{font:400 1.2rem/1.2 Impact,Anton,sans-serif;color:var(--white)}
+.league-cwc .brand-wordmark .eyebrow{display:none}
+.league-cwc .top-nav a:hover,.league-cwc .top-nav a[aria-current]{color:var(--lachs)}
+.league-cwc .content{border-top:0}
+.league-cwc .site-footer{background:#0b0a0c;color:var(--white)}
+
+/* Vorspann */
+.league-cwc .league-masthead{padding:0;background:var(--studio)}
+.cover{position:relative;overflow:hidden;padding:26px var(--gutter) 34px;background:radial-gradient(ellipse at 24% 0,#3a2a33,var(--studio) 62%)}
+.cover::after{content:"";position:absolute;inset:auto 0 0;height:10px;background:linear-gradient(var(--white) 0 2px,transparent 2px 4px,var(--rot) 4px 7px,transparent 7px 8px,#7d1318 8px)}
+.cover-brand{position:relative;z-index:1;display:flex;align-items:center;gap:clamp(18px,3vw,46px);text-decoration:none}
+.cover-logo{width:clamp(96px,11vw,150px);flex:none}
+.cover-name{font:400 clamp(1.8rem,4.2vw,3.6rem)/1.05 var(--display)}
+.cover-facts{display:none}
+.league-home .cover{min-height:min(600px,70vh);display:flex;flex-direction:column;justify-content:space-between;padding-block:44px 0;background:url("stripes.svg") right bottom/cover no-repeat,radial-gradient(ellipse at 24% 0,#3a2a33,var(--studio) 62%)}
+.league-home .cover::after{display:none}
+.league-home .cover-logo{width:clamp(160px,22vw,300px)}
+.league-home .cover-name{font-size:clamp(2.4rem,6.4vw,6rem)}
+.league-home .cover-name span{display:block}
+.league-home .cover-facts{display:block;position:relative;z-index:1;align-self:flex-start;margin:150px 0 34px;padding:10px 20px;background:var(--studio);border-left:10px solid var(--rot);font-weight:600;font-size:1.15rem}
+
+.league-cwc .league-nav{background:var(--rot);color:#fff;border-bottom:0;gap:0 32px}
+.league-cwc .league-nav a{min-height:52px;font-weight:600}
+.league-cwc .league-nav a:hover,.league-cwc .league-nav a[aria-current]{box-shadow:inset 0 -5px var(--white)}
+
+.league-cwc .league-body{padding-top:40px}
+.league-cwc .league-body :is(h1,h2){color:var(--white);text-transform:none;letter-spacing:0}
+.league-cwc .league-body h1{font-size:clamp(2.1rem,4.6vw,3.8rem);line-height:1.12;margin-top:0}
+/* Überschrift läuft in den Sendestreifen aus */
+.league-cwc .league-body h2{display:flex;align-items:center;gap:20px;font-size:clamp(1.5rem,2.4vw,2.1rem);line-height:1.15;margin:0 0 20px}
+.league-cwc .league-body h2::after{content:"";flex:1;min-width:20px;height:16px;background:linear-gradient(var(--white) 0 3px,transparent 3px 5px,var(--rot) 5px 10px,transparent 10px 12px,#8d161c 12px)}
+.league-cwc .league-champions{margin-bottom:56px}
+.league-cwc .league-body section:is([class*="league-title"],.league-stat){margin-bottom:48px}
+.league-cwc .league-body a:hover{color:var(--lachs)}
+
+.league-cwc .league-champion{padding:22px;border-radius:0 0 46px 0}
+.league-cwc .league-holder{font:400 1.5rem/1.2 var(--display)}
+.league-cwc .league-current{margin:0 0 44px;padding:22px 28px;max-width:760px;background:var(--deck);border-left:10px solid var(--rot);border-radius:0 0 46px 0}
+.league-cwc .league-current ul{padding-left:1.2em;margin-bottom:0}
+.league-cwc .league-current strong{font:400 1.6rem/1.2 var(--display)}
+.league-cwc .statistics-card{background:var(--deck);color:var(--white)}
+
+.league-cwc .event-link{grid-template-columns:112px minmax(0,1fr) auto}
+.league-cwc .event-title{font-size:1.18rem;font-weight:600}
+.league-cwc .event-date{color:var(--lachs)}
+.league-cwc .event-link:hover,.league-cwc tbody tr:hover{background:#3a2f3b}
+.league-cwc .stars{color:#ffc95c}
+.league-cwc .event-header{background:var(--deck);border-left:10px solid var(--rot);border-radius:0 0 46px 0;margin:0 0 44px;max-width:640px;padding:20px 28px}
+.league-cwc .event-meta strong{display:inline-block;min-width:4.6em}
+
+/* Ergebnistafel: zwei Zeilen, rechts die Wertung */
+.league-cwc .match-card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0;padding:0;margin:0 0 26px;border:0;background:var(--deck)}
+.league-cwc .match-number{display:grid;place-items:center;min-width:0;background:var(--rot);color:#fff;font:400 2.1rem/1 var(--display)}
+.league-cwc .match-details{padding-bottom:16px}
+.league-cwc .match-name{font-size:clamp(1.15rem,2vw,1.6rem);font-weight:600;line-height:1.25}
+.league-cwc .match-name:not(:has(.match-side)){padding:18px 22px 0}
+.league-cwc .league-belt{display:block;margin:0;padding:9px 22px;background:none;color:var(--lachs);font-size:1rem;border-bottom:1px solid var(--line)}
+.league-cwc .match-prefix{display:block;padding:9px 22px;font-size:1rem;color:var(--lachs);border-bottom:1px solid var(--line)}
+.league-cwc .match-side{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 22px;border-bottom:1px solid var(--line)}
+.league-cwc .match-side::after{flex:none;font:400 1.15rem/1 var(--display)}
+.league-cwc .match-side.won{background:linear-gradient(90deg,#7d1318,#ad1a21)}
+.league-cwc .match-side.won::after{content:"WIN" / "Sieg"}
+.league-cwc .match-side.lost::after{content:"LOSS" / "Niederlage";color:var(--muted)}
+.league-cwc .match-side.drew::after{content:"DRAW" / "Unentschieden";color:#ffc95c}
+.league-cwc .match-vs{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.league-cwc .match-finish{padding:12px 22px 0;margin:0 0 6px}
+.league-cwc :is(.league-note,.match-meta){padding-inline:22px}
+.league-cwc .match-time{color:var(--white);font-weight:600}
+
+.league-cwc th{background:var(--rot);color:#fff}
+.league-cwc tbody tr:nth-child(even):not(:hover){background:#2b252e}
+.league-cwc .league-numbered td:first-child,.league-cwc .league-change{color:var(--lachs)}
+
+@media(max-width:960px){.league-cwc .top-nav{display:block}.league-cwc .site-header{padding-block:6px}}
+@media(max-width:760px){
+  .cover-logo{width:84px}
+  .league-home .cover{min-height:0;padding-block:28px 0;background-position:72% 100%,0 0}
+  .league-home .cover-brand{flex-direction:column;align-items:flex-start;gap:12px}
+  .league-home .cover-logo{width:150px}
+  .league-home .cover-name{font-size:clamp(2.1rem,11.4vw,3.6rem)}
+  .league-home .cover-facts{margin:128px 0 24px;font-size:1rem}
+  .league-cwc .league-nav{gap:0 20px}
+  .league-cwc .event-link{grid-template-columns:1fr auto}
+  .league-cwc .match-card{grid-template-columns:52px minmax(0,1fr)}
+  .league-cwc .match-number{font-size:1.4rem}
+  .league-cwc :is(.match-side,.match-prefix,.league-belt){padding-inline:14px}
+  .league-cwc :is(.match-finish,.league-note,.match-meta){padding-inline:14px}
+}
+.league-cwc .skip-link{color:#141216;background:#f3efe9}

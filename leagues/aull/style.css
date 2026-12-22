@@ -1,7 +1,125 @@
-/* Asociación Universal de Lucha Libre: gilt nur für /other-leagues/aull/. Grundfarben aus dem Liga-Logo. */
+/* Asociación Universal de Lucha Libre als Cartel aus Mexiko-Stadt: farbiges Plakatpapier, schmale Riesenlettern,
+   Druckfarbe im Verlauf von Blau nach Rot. Gilt nur für /other-leagues/aull/. Schriften: tools/league_fonts.sh */
+@font-face{font-family:"AULL Gothic";src:url("gothic.woff2") format("woff2");font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"AULL Text";src:url("text.woff2") format("woff2");font-weight:400 700;font-display:swap}
+
 .league-aull {
-  --league-bg:#1b2160;         /* Kopf, Champion-Kacheln, Tabellenkopf */
-  --league-ink:#ffffff;        /* Schrift darauf */
-  --league-accent:#e2682f;     /* Linien, Matchnummern */
-  --league-highlight:#ffb184;  /* aktive Navigation, Titelnamen */
+  --ink:#171c55;
+  --rojo:#a81e14;
+  --naranja:#f07a2c;
+  --amarillo:#ffd23f;
+  --light:#fff3b8;
+  --fountain:linear-gradient(90deg,var(--ink) 0 15%,#6a1a55 48%,var(--rojo) 85%);
+  --display:"AULL Gothic",Impact,"Arial Narrow",sans-serif;
+  --navy:var(--ink); --red:var(--rojo); --gold:var(--amarillo); --paper:var(--amarillo); --panel:var(--light);
+  --muted:#4a3a3c; --line:#171c5566;
+  --league-bg:var(--ink); --league-ink:#fff; --league-accent:var(--rojo); --league-highlight:var(--amarillo);
+  color:var(--ink);
+  font-family:"AULL Text","Arial Narrow",Arial,sans-serif;font-size:1.08rem;
+  background:linear-gradient(var(--naranja) 0,var(--amarillo) 620px) var(--amarillo);
+}
+.league-aull .site-header,.league-aull .top-nav{background:var(--ink);color:#fff;align-self:stretch}
+.league-aull .top-nav{display:flex;align-items:center;justify-content:flex-end}
+.league-aull .brand-logo{width:44px;height:44px}
+.league-aull .brand-lockup{margin-left:0;gap:10px}
+.league-aull .brand-wordmark strong{font:400 1.2rem/1.2 Impact,Anton,sans-serif}
+.league-aull .brand-wordmark .eyebrow{display:none}
+.league-aull .top-nav a:hover,.league-aull .top-nav a[aria-current]{color:var(--amarillo)}
+.league-aull .content{border-top:0}
+.league-aull .site-footer{background:var(--ink);color:#fff}
+
+/* Plakatkopf */
+.league-aull .league-masthead{padding:0;background:none;color:var(--ink)}
+.cover{padding:22px var(--gutter)}
+.cover-brand{display:flex;align-items:center;gap:clamp(16px,2.6vw,40px);text-decoration:none}
+.cover-logo{width:clamp(84px,9vw,128px);flex:none}
+.cover-name{min-width:0;font:400 1rem/.86 var(--display);text-transform:uppercase;background:var(--fountain);-webkit-background-clip:text;background-clip:text;color:transparent;padding-block:.06em}
+.cover-name span{display:block;white-space:nowrap}
+.cover-name span:first-child{font-size:clamp(1.2rem,2.6vw,2.2rem);line-height:1.1}
+.cover-name span:last-child{font-size:clamp(3.2rem,8vw,6.6rem)}
+.cover-facts{display:none}
+.league-home .cover{padding-block:34px 0}
+.league-home .cover-logo{width:clamp(150px,21vw,300px)}
+.league-home .cover-name span:first-child{font-size:clamp(1.6rem,6.6vw,6.7rem);line-height:1}
+.league-home .cover-name span:last-child{font-size:clamp(4.6rem,18.2vw,18.4rem)}
+.league-home .cover-facts{display:flex;justify-content:space-between;gap:8px 24px;margin:26px calc(-1 * var(--gutter)) 0;padding:9px var(--gutter);background:var(--rojo);color:#fff;font:400 clamp(1.3rem,2.6vw,2.1rem)/1.15 var(--display);text-transform:uppercase;letter-spacing:.03em}
+
+.league-aull .league-nav{border-bottom:0;gap:0 34px}
+.league-aull .league-nav a{min-height:52px;font:400 1.5rem/1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.league-aull .league-nav a:hover,.league-aull .league-nav a[aria-current]{color:var(--amarillo);box-shadow:none}
+
+/* Überschriften: Plakatzeile zwischen zwei Balken, spanisch dazu */
+.league-aull .league-body{padding-top:40px}
+.league-aull .league-body h1{font-size:clamp(2.8rem,7vw,6rem);line-height:.95;margin-top:0}
+.league-aull .league-body h2{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:clamp(2rem,3.6vw,3rem);line-height:1;margin:0 0 18px;padding:10px 0 8px;border-block:7px solid var(--ink)}
+.league-aull .league-body h2::after{color:var(--rojo);font-size:.62em}
+.league-champions h2::after{content:"Campeones" / ""}
+.league-shows h2::after{content:"Funciones" / ""}
+.league-best h2::after{content:"Mejores luchas" / ""}
+.league-title-history h2::after{content:"Historia" / ""}
+.league-title-facts h2::after{content:"Estadísticas" / ""}
+.league-title-matches h2::after{content:"Luchas de campeonato" / ""}
+.event-header+h2::after{content:"Programa" / ""}
+.league-aull .league-champions{margin-bottom:56px}
+.league-aull .league-body section:is([class*="league-title"],.league-stat){margin-bottom:48px}
+
+.league-aull .league-champion{background:none;color:var(--ink);padding:0;text-align:center;align-items:center}
+.league-aull .league-title-link{color:var(--rojo);font-weight:700;font-size:1.05rem}
+.league-aull .league-holder{font:400 2.1rem/1 var(--display);text-transform:uppercase}
+.league-aull .league-current{margin:0 0 44px;padding:20px 26px;max-width:760px;background:var(--ink);color:#fff}
+.league-aull .league-current ul{padding-left:1.2em;margin-bottom:0}
+.league-aull .league-current strong{font:400 2.2rem/1.1 var(--display);text-transform:uppercase;color:var(--amarillo)}
+.league-aull .league-title-head h1{font-size:clamp(2.4rem,5vw,4.6rem)}
+.league-aull .statistics-card{background:var(--light);border-top:7px solid var(--ink)}
+.league-aull .statistics-card strong{font-weight:400}
+
+.league-aull .event-link{grid-template-columns:120px minmax(0,1fr) auto;border-bottom:2px solid var(--ink)}
+.league-aull .event-date{color:var(--rojo);font-weight:700;font-size:1.1rem}
+.league-aull .event-title{font:400 1.8rem/1.05 var(--display);text-transform:uppercase}
+.league-aull .event-title small{font:400 1rem/1.3 "AULL Text",sans-serif;text-transform:none}
+.league-aull .event-link:hover,.league-aull tbody tr:hover{background:#fff}
+.league-aull .league-best li{border-bottom:2px solid var(--ink)}
+.league-aull .stars{color:var(--rojo)}
+.league-aull .event-header{background:var(--ink);color:#fff;border:0;margin:0 0 44px;max-width:640px;padding:18px 26px;font-size:1.15rem}
+.league-aull .event-meta strong{display:inline-block;min-width:4.4em;color:var(--amarillo)}
+
+/* Programm: Namen untereinander, so groß wie das Blatt hergibt */
+.league-aull .league-body{counter-reset:lucha}
+.league-aull .match-card{counter-increment:lucha;display:block;text-align:center;padding:0 0 30px;margin:0 0 34px;border-bottom:7px solid var(--ink)}
+.league-aull .match-card:last-child{border-bottom:0}
+.league-aull .match-number{display:inline-block;min-width:0;font-size:0;padding:5px 22px;background:var(--ink);color:#fff}
+.league-aull .match-number::before{content:"Lucha " counter(lucha) / "Match " counter(lucha);font:400 1.4rem/1.2 var(--display);text-transform:uppercase}
+.league-aull .match-card:last-child .match-number{background:var(--rojo)}
+.league-aull .match-card:last-child .match-number::before{content:"Lucha estelar" / "Main Event";font-size:2rem}
+.league-aull .match-name{font:400 clamp(2.1rem,5.6vw,4.9rem)/.98 var(--display);text-transform:uppercase;margin:16px 0 12px}
+.league-aull .league-belt{display:table;margin:14px auto 0;padding:0;background:none;color:var(--rojo);font-size:1.15rem}
+.league-aull .match-prefix{display:block;margin-bottom:10px;font:700 1.1rem/1.3 "AULL Text",sans-serif;color:var(--rojo);text-transform:none}
+.league-aull .match-side{display:block;text-wrap:balance}
+.league-aull .match-side:is(.won,.drew)::after{display:inline-block;vertical-align:middle;margin-left:14px;padding:4px 10px 3px;border:3px solid var(--rojo);color:var(--rojo);font:400 1.15rem/1 var(--display);transform:rotate(-5deg)}
+.league-aull .match-side.won::after{content:"Ganador" / "(Sieger)"}
+.league-aull .match-side.drew::after{content:"Empate" / "(Unentschieden)"}
+.league-aull .match-vs{display:block;margin:6px 0;font-size:.42em;color:var(--rojo)}
+.league-aull .match-meta{justify-content:center}
+.league-aull :is(.match-finish,.match-time){color:var(--ink);font-size:1.05rem}
+.league-aull .match-time{font-weight:700}
+
+.league-aull .table-scroll{border:0;border-block:4px solid var(--ink)}
+.league-aull table{background:var(--light);font-size:1rem}
+.league-aull tbody tr:nth-child(even):not(:hover){background:#ffe88a}
+
+@media(max-width:960px){.league-aull .top-nav{display:block}.league-aull .site-header{padding-block:6px}}
+@media(max-width:760px){
+  .league-home .cover-brand{flex-direction:column;align-items:stretch;gap:12px}
+  .league-home .cover-logo{width:150px;align-self:center}
+  .league-home .cover-name{text-align:center}
+  .league-home .cover-name span:first-child{font-size:8.6vw}
+  .league-home .cover-name span:last-child{font-size:23.5vw}
+  .league-home .cover-facts{justify-content:center;flex-wrap:wrap;gap:0 18px}
+  .cover-logo{width:76px}
+  .cover-name span:last-child{font-size:15vw}
+  .cover-name span:first-child{font-size:5.4vw}
+  .league-aull .league-nav{gap:0 20px}
+  .league-aull .league-nav a{min-height:46px;font-size:1.35rem}
+  .league-aull .event-link{grid-template-columns:1fr auto}
+  .league-aull .match-side:is(.won,.drew)::after{display:table;margin:8px auto 0}
 }

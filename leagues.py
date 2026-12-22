@@ -75,7 +75,7 @@ class Site:
         parts = []
         for text, people, css in ((sides[0], m['side_a'], 'side-a'), (sides[1], m['side_b'], 'side-b')):
             state = 'drew' if not won else 'won' if won & set(people) else 'lost'
-            parts.append('<span class="match-side {} {}">{}</span>'.format(css, state, self.linked(text, m['participants'])))
+            parts.append('<span class="match-side {} {}"><span class="match-team">{}</span></span>'.format(css, state, self.linked(text, m['participants'])))
         return html + ' <span class="match-vs">vs.</span> '.join(parts)
 
     def url(self, league, path=''):
