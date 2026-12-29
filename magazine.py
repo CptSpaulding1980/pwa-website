@@ -44,7 +44,7 @@ def homepage(events, wrestlers, champs, docs, prefix, video=''):
             feature = '<section class="archive-feature"><a class="poster-link" href="{p}/events/{s}/"><img src="{p}/img/posters/{img}" alt="{t} – Eventposter" width="240" height="320" loading="lazy"></a><div><span class="eyebrow">Im Archiv · {date}</span><h2><a href="{p}/events/{s}/">{t}</a></h2><p>{venue} · {n} Matches</p><a class="button" href="{p}/events/{s}/">Ergebnisse ansehen <span aria-hidden="true">↗</span></a></div></section>'.format(
                 p=prefix, s=event['slug'], img=escape(posters[0].name, quote=True), t=escape(event['title']), date=display_date(event['date']), venue=escape(event['venue']), n=event['match_count'])
             break
-    stats = ''.join('<a class="stat-item" href="{p}/{route}/"><strong>{n}</strong><span>{label} <span aria-hidden="true">↗</span></span></a>'.format(p=prefix, route=route, n=n, label=label) for route, n, label in [('events',len(events),'Events'), ('wrestlers',len(wrestlers),'Wrestler'), ('championships',len(champs),'Championships')])
+    stats = ''.join('<a class="stat-item" href="{p}/{route}"><strong>{n}</strong><span>{label} <span aria-hidden="true">↗</span></span></a>'.format(p=prefix, route=route, n=n, label=label) for route, n, label in [('events/?liga=pwa,history,classic',len(events),'Events'), ('wrestlers/',len(wrestlers),'Wrestler'), ('championships/',len(champs),'Championships')])
     headline = '<h1>PWA Wrestling</h1>'
     if latest:
         show = latest[0]

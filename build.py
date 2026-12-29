@@ -293,7 +293,7 @@ def process_events():
 
         all_events.append({
             'title': title, 'date': event_date,
-            'venue': fm.get('venue', ''), 'slug': event_slug,
+            'venue': fm.get('venue', ''), 'location': fm.get('location', ''), 'slug': event_slug,
             'match_count': len(matches),
         })
 
@@ -657,7 +657,7 @@ def render_pwi(tables, champions=None):
 
 
 def process_rankings():
-    """Process PWI ranking and top/worst matches."""
+    """Process PWI ranking and top/worst matches. Returns the match statistics."""
     pwi_file = VAULT / "Statistiken" / "PWI Power Ranking.md"
     if pwi_file.exists():
         fm, body = parse_frontmatter(pwi_file.read_text(encoding='utf-8'))
@@ -673,6 +673,7 @@ def process_rankings():
         target = DOCS / 'rankings' / slug
         target.mkdir(parents=True, exist_ok=True)
         (target / 'index.html').write_text(html_page('Statistiken', render(statistics, kind, PREFIX)), encoding='utf-8')
+    return statistics
 
 
 
@@ -715,16 +716,7 @@ def generate_homepage(events, wrestlers, champs):
 
 
 def generate_index_pages(events, wrestlers, champs):
-    """Generate list pages: /events/, /wrestlers/, /championships/"""
-
-    # Events index
-    body = breadcrumb('', None, 'Events')
-    body += '<h1>All Events</h1>\n<div class="event-list">\n'
-    for e in sorted(events, key=lambda x: x['date'], reverse=True):
-        body += '<a href="{p}/events/{s}/" class="event-link"><span class="event-date">{d}</span><span class="event-title">{t}</span><span class="event-venue">{v}</span></a>\n'.format(
-            p=PREFIX, s=e['slug'], d=e['date'], t=e['title'], v=e['venue'])
-    body += '</div>\n'
-    (DOCS / "events" / "index.html").write_text(html_page('All Events', body), encoding='utf-8')
+    """Generate list pages: /wrestlers/, /championships/ (/events/ comes from event_archive.py)"""
 
     # Wrestlers index (grouped by first letter)
     body = breadcrumb('', None, 'Wrestlers')
@@ -800,6 +792,21 @@ def publish_belts():
         shutil.copy2(REPO / 'assets' / 'belts' / (icon + '.png'), target / (icon + '.png'))
 
 
+def generate_event_archive(events, records, other, site):
+    """/events/: every show of the PWA and the Other Leagues in one filterable list."""
+    import event_archive
+    from hashlib import md5
+    source = REPO / 'assets' / 'scripts' / 'event-archive.js'
+    target = DOCS / 'scripts' / source.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, target)
+    script = '{}/scripts/{}?v={}'.format(PREFIX, source.name, md5(source.read_bytes()).hexdigest()[:8])
+    shows = event_archive.collect(VAULT, events, records, other, site)
+    body = event_archive.render(shows, other, site.logo, PREFIX, script)
+    (DOCS / 'events' / 'index.html').write_text(html_page('Alle Events', body, family='events'), encoding='utf-8')
+    return shows
+
+
 def full_pipeline_preview():
     """Full build from the Obsidian vault (release entrypoint since 21.12.2026)."""
     print("=== PWA Data Pipeline ===")
@@ -827,7 +834,7 @@ def full_pipeline_preview():
     print("  -> {} championships".format(len(champs)))
 
     print("Processing rankings...")
-    process_rankings()
+    statistics = process_rankings()
     print("  -> Done")
 
     print("Preserving published archive records...")
@@ -842,9 +849,12 @@ def full_pipeline_preview():
     print("  -> Done")
 
     print("Generating Other Leagues...")
-    pages = leagues.Site(other, events, wrestlers, DOCS, PREFIX, html_page,
-                         lambda name: resolve_image_path('/z_Images/' + name)).build()
-    print("  -> {} leagues, {} pages".format(len(other), pages))
+    site = leagues.Site(other, events, wrestlers, DOCS, PREFIX, html_page,
+                        lambda name: resolve_image_path('/z_Images/' + name))
+    print("  -> {} leagues, {} pages".format(len(other), site.build()))
+
+    print("Generating event archive...")
+    print("  -> {} shows".format(len(generate_event_archive(events, statistics['records'], other, site))))
 
     print("\n=== Pipeline Complete ===")
     print("Events: {}".format(len(events)))
