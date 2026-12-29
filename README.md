@@ -48,10 +48,9 @@ see `leagues/README.md`.
 
 ## Event archive (since 29.12.2026)
 
-`/events/` lists every show of the PWA universe, newest first: PWA (MotW 2019), PWA History (`PWA_History.xlsx`),
-PWA Classic (MotW) and all Other Leagues. `event_archive.py` builds it on every run, `assets/scripts/event-archive.js` filters
+`/events/` lists every show of the PWA universe, newest first: the PWA (MotW 2019, `PWA_History.xlsx`
+and PWA Classic, shown as one league with the logo of each era) and all Other Leagues. `event_archive.py` builds it on every run, `assets/scripts/event-archive.js` filters
 and sorts in the browser (the selection is kept in the URL, e.g. `?liga=pncw,cwc&sort=best`). New leagues appear by themselves.
-The origin of a PWA show comes from the Excel file that holds it (`PWA_Export`, `PWA_Classic_Export`, otherwise History).
 Card rating = mean of the numeric match ratings of a show. PWA shows kept in a league save are listed once, as PWA shows.
 Requires openpyxl.
 

@@ -1,4 +1,4 @@
-"""Seite /events/: alle Shows des PWA-Kosmos (PWA aktuell, PWA History, PWA Classic, Other Leagues) in einer filterbaren Liste.
+"""Seite /events/: alle Shows des PWA-Kosmos (PWA aller Epochen und Other Leagues) in einer filterbaren Liste.
 
 Die Zeilen stehen fertig im HTML; assets/scripts/event-archive.js blendet nur ein, aus und sortiert um.
 Kartenbewertung = Durchschnitt der numerischen Matchratings einer Show (Segmente und Matches ohne Rating zählen nicht).
@@ -10,9 +10,8 @@ import unicodedata
 
 from leagues import german, number
 
-# Herkunft einer PWA-Show: in welcher Excel-Datei der Pipeline sie steht. Alles Übrige ist PWA_History (von Hand gepflegt).
-EXPORTS = {'pwa': 'PWA_Export.xlsx', 'classic': 'PWA_Classic_Export.xlsx'}
-PWA_SOURCES = [('pwa', 'PWA', 'PWA_2019-ff.png'), ('history', 'PWA History', 'PWA_1990-2018.png'), ('classic', 'PWA Classic', 'PWA_1982-1989.png')]
+# Die PWA ist eine Liga; nur das Logo wechselt mit der Epoche (wie get_era_logo in scripts/pwa/pwa_manager_part2.py): bis Jahr -> Bild
+ERAS = [('1989', 'PWA_1982-1989.png'), ('2018', 'PWA_1990-2018.png'), ('9999', 'PWA_2019-ff.png')]
 QUALITY = [(92, '★★★★½ und besser'), (84, '★★★★ und besser'), (76, '★★★½ und besser'), (68, '★★★ und besser')]
 SORTS = [('new', 'Neueste zuerst'), ('old', 'Älteste zuerst'), ('best', 'Beste Karte zuerst'), ('worst', 'Schwächste Karte zuerst'), ('long', 'Meiste Matches zuerst')]
 # Untergrenzen wie STAR_MAP in scripts/pwa/pwa_manager_part1.py
@@ -22,6 +21,10 @@ STARS = [(107, '★★★★★★'), (106, '★★★★★¾'), (105, '★★�
 
 def stars(rating):
     return next((s for limit, s in STARS if rating >= limit), 'DUD')
+
+
+def era_logo(date):
+    return next(image for last, image in ERAS if date[:4] <= last)
 
 
 def squash(text):
@@ -76,7 +79,6 @@ def iso(value):
 
 def collect(vault, events, records, leagues, site):
     """Alle Shows als einheitliche Datensätze, neueste zuerst. Shows, die eine Liga für die PWA austrägt, stehen nur einmal drin (als PWA-Show)."""
-    origin = {key: source for source, name in EXPORTS.items() for key in read_sheet(vault / name)}
     sheet = read_sheet(vault / 'PWA_Sync.xlsx')
     cards = {}
     for r in records:
@@ -87,7 +89,7 @@ def collect(vault, events, records, leagues, site):
         card = sorted(cards.get(e['slug'], []), key=lambda r: r['number'])
         rows = sheet.get(key, [])
         shows.append(dict(
-            source=origin.get(key, 'history'), date=e['date'], title=squash(e['title']), url='{}/events/{}/'.format(site.prefix, e['slug']),
+            source='pwa', date=e['date'], title=squash(e['title']), url='{}/events/{}/'.format(site.prefix, e['slug']),
             venue='' if e['venue'] == 'Unknown' else e['venue'] or '', location=e.get('location') or '', matches=e['match_count'],
             rating=average([r['rating'] for r in card if r.get('kind', 'match') == 'match']),
             championship=any(str(r.get('IsChampionship')) == 'True' for r in rows),
@@ -114,8 +116,9 @@ def options(pairs, everything):
 
 
 def render(shows, leagues, logo, prefix, script):
-    sources = PWA_SOURCES + [(l['slug'], l['short'], l['logo']) for l in leagues]
+    sources = [('pwa', 'PWA', ERAS[-1][1])] + [(l['slug'], l['short'], l['logo']) for l in leagues]
     images = {key: escape(logo(image)) if image else '' for key, _, image in sources}
+    eras = {image: escape(logo(image)) for _, image in ERAS}
     labels = {key: label for key, label, _ in sources}
     counts = Counter(s['source'] for s in shows)
     names = Counter(series(s['title']) for s in shows)
@@ -139,6 +142,7 @@ def render(shows, leagues, logo, prefix, script):
 
     rows = []
     for s in shows:
+        image = eras[era_logo(s['date'])] if s['source'] == 'pwa' else images[s['source']]
         place = ', '.join(dict.fromkeys(p for p in (s['venue'], s['location']) if p))
         rating = '<span class="stars">{}</span><b>{:.1f}</b>'.format(stars(s['rating']), s['rating']).replace('.', ',') if s['rating'] else '<b>–</b>'
         text = fold(' '.join([s['date'], german(s['date']), s['title'], labels[s['source']], place] + s['search']))
@@ -148,11 +152,11 @@ def render(shows, leagues, logo, prefix, script):
                     '<span class="event-count">{count}</span><span class="event-rating">{rating}</span></a>'.format(
                         url=escape(s['url']), source=s['source'], date=s['date'], rate='{:.2f}'.format(s['rating']) if s['rating'] else '', n=s['matches'], t=int(s['championship']),
                         r=escape(series(s['title'])), x=escape(text), day=german(s['date']),
-                        img='<img src="{0}" alt="{1}" title="{1}" width="28" height="28" loading="lazy">'.format(images[s['source']], escape(labels[s['source']])) if images[s['source']] else '<span class="event-league">{}</span>'.format(escape(labels[s['source']], False)),
+                        img='<img src="{0}" alt="{1}" title="{1}" width="28" height="28" loading="lazy">'.format(image, escape(labels[s['source']])) if image else '<span class="event-league">{}</span>'.format(escape(labels[s['source']], False)),
                         title=escape(s['title'], False), place=escape(place, False),
                         count=number(s['matches'], 'Match', 'Matches'), rating=rating))
     return ('<nav class="breadcrumb">\n  <a href="{p}/">Home</a> › Events\n</nav>\n<h1>Alle Events</h1>\n'
-            '<p class="archive-lead">Jede Show aus PWA, PWA History, PWA Classic und den Ligen daneben. Die Kartenbewertung ist der Durchschnitt aller Matchratings einer Show.</p>\n'
+            '<p class="archive-lead">Jede Show der PWA von 1982 bis heute und der Ligen daneben. Die Kartenbewertung ist der Durchschnitt aller Matchratings einer Show.</p>\n'
             '{form}\n<p class="archive-count" role="status">{n}</p>\n<div class="event-list event-archive">\n{rows}\n</div>\n'
             '<p class="archive-empty" hidden>Keine Show passt zu diesen Filtern.</p>\n<script src="{script}" defer></script>').format(
                 p=prefix, form=form, n=number(len(shows), 'Show', 'Shows'), rows='\n'.join(rows), script=script)

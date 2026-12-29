@@ -17,6 +17,8 @@ class EventArchiveTests(unittest.TestCase):
         self.assertEqual(ea.plain('[[PWA World Title]]: [[A|B]] vs. C [^1]'), 'PWA World Title: B vs. C')
         self.assertEqual(ea.fold('Shōwa  Asociación'), 'showa asociacion')
         self.assertEqual((ea.stars(100), ea.stars(83.9), ea.stars(49)), ('★★★★★', '★★★¾', 'DUD'))
+        self.assertEqual([ea.era_logo(d) for d in ('1989-10-21', '1990-03-07', '2018-12-24', '2019-01-01')],
+                         ['PWA_1982-1989.png', 'PWA_1990-2018.png', 'PWA_1990-2018.png', 'PWA_2019-ff.png'])
         self.assertIsNone(ea.average([None, 0]))
         self.assertEqual(ea.iso('9/7/2018'), '2018-09-07')
 
