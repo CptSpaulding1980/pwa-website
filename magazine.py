@@ -19,7 +19,7 @@ def homepage(events, wrestlers, champs, docs, prefix, video=''):
     for champ in champs:
         source = (docs / 'championships' / champ['slug'] / 'index.html').read_text(encoding='utf-8')
         current = re.search(r'<p>Current Champion:\s*(.*?)</p>', source, re.S)
-        image = re.search(r'<h1>\s*(<img\b[^>]*>)', source)
+        image = re.search(r'<figure class="title-belt">\s*(<img\b[^>]*>)', source)
         belt = image.group(1) if image else ''
         if belt:
             belt = re.sub(r'\s(?:style|width)="[^"]*"', '', belt)

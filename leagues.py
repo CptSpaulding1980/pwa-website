@@ -3,6 +3,7 @@
 Daten: Obsidian/PWA/Other Leagues/other-leagues.json (schreibt die Pipeline, scripts/pwa/other_leagues.py).
 Aussehen: leagues/<slug>/ – siehe leagues/README.md. Jede Liga lädt ihr eigenes style.css nach main.css.
 """
+import belts
 from html import escape
 from pathlib import Path
 import hashlib
@@ -120,11 +121,21 @@ class Site:
                 self.event_url(league, e), e['date'], german(e['date']), escape(e['name'], False), escape(e['venue'], False),
                 number(len(e['matches']), 'Match', 'Matches')) for e in reversed(events)) + '</div>'
 
-    def roster_table(self, rows):
+    @staticmethod
+    def holders(league):
+        """Wrestler -> titles currently held in this league."""
+        out = {}
+        for t in league['titles']:
+            if t['reigns'] and not t['reigns'][-1]['lost']:
+                for name in t['reigns'][-1]['members']:
+                    out.setdefault(name, []).append(t['name'])
+        return out
+
+    def roster_table(self, rows, holders={}):
         if not rows:
             return '<p class="league-empty">Noch keine Matches.</p>'
         return '<table class="league-roster"><thead><tr>' + ''.join('<th scope="col">{}</th>'.format(h) for h in ('Wrestler', 'Matches', 'W', 'L', 'D', 'Ø Rating')) + '</tr></thead><tbody>' + ''.join(
-            '<tr><td>{}</td><td>{matches}</td><td>{wins}</td><td>{losses}</td><td>{draws}</td><td>{avg}</td></tr>'.format(self.person(r['name']), **r) for r in rows) + '</tbody></table>'
+            '<tr><td>{}</td><td>{matches}</td><td>{wins}</td><td>{losses}</td><td>{draws}</td><td>{avg}</td></tr>'.format(self.person(r['name']) + ''.join(' ' + belts.image(t, prefix=self.prefix).replace('alt=""', 'alt="{0}" title="{0}"'.format(escape(t))) for t in holders.get(r['name'], [])), **r) for r in rows) + '</tbody></table>'
 
     # -------------------------------------------------------------- Seiten
     def write(self, league, path, title, body, current=None):
@@ -254,7 +265,7 @@ class Site:
         body = '<h1>{}</h1>\n<div class="event-header"><div class="event-meta"><strong>Datum:</strong> {}<br><strong>Halle:</strong> {}{}</div></div>\n<h2>Matches</h2>\n'.format(
             escape(e['name'], False), german(e['date']), escape(e['venue'], False), '<br><strong>Ort:</strong> ' + escape(e['location'], False) if e['location'] else '')
         for i, m in enumerate(e['matches'], 1):
-            badge = '<span class="league-belt">{}{}</span>'.format(escape(self.headline(m)[0], False), ' · Titelwechsel' if m.get('title_change') else '') if m['title'] else ''
+            badge = '{}<span class="league-belt">{}{}</span>'.format(belts.image(m['title'], e['date'], self.prefix), escape(self.headline(m)[0], False), ' · Titelwechsel' if m.get('title_change') else '') if m['title'] else ''
             extra = '<div class="league-note">Sekundant: {}</div>'.format(', '.join(self.person(s) for s in m['seconds'])) if m['seconds'] else ''
             extra += '<div class="league-note">{}</div>'.format(escape(m['notes'], False)) if m['notes'] else ''
             body += ('<div class="match-card"><span class="match-number">#{}</span><div class="match-details">{}<div class="match-name">{}</div><div class="match-finish">{}</div>{}'
@@ -276,7 +287,7 @@ class Site:
             self.write(l, 'events', 'Shows', '<h1>Alle Shows</h1>\n' + self.show_list(l, own), 'events/')
             self.titles(l)
             self.statistics(l)
-            self.write(l, 'roster', 'Roster', '<h1>Roster &amp; Bilanzen</h1>\n<p>Nur Matches auf Shows dieser Liga. Auftritte auf PWA-Shows stehen im PWA-Profil.</p>\n' + self.roster_table(l['roster']), 'roster/')
+            self.write(l, 'roster', 'Roster', '<h1>Roster &amp; Bilanzen</h1>\n<p>Nur Matches auf Shows dieser Liga. Auftritte auf PWA-Shows stehen im PWA-Profil.</p>\n' + self.roster_table(l['roster'], self.holders(l)), 'roster/')
             for e in own:
                 self.event(l, e)
             pages += 5 + len(own) + len(l['titles'])

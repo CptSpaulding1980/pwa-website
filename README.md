@@ -54,7 +54,12 @@ and sorts in the browser (the selection is kept in the URL, e.g. `?liga=pncw,cwc
 Card rating = mean of the numeric match ratings of a show. PWA shows kept in a league save are listed once, as PWA shows.
 Requires openpyxl.
 
-## Belts next to champions
+## Belts next to champions and title names
+
+`belts.py` maps every title (PWA and Other Leagues) to its icon in `assets/belts/` (60 px high) and puts it in front of the
+title name in match lines, tables and "Beste Matches". The PWA World title has two belts: classic until 1992, modern since 1993,
+chosen by the date of the match or reign. Large pictures come from the vault, `z_Images/Championships/`.
+
 
 The roster (`/wrestlers/`) and the PWI ranking show a small belt next to each current holder
 (`current_champions()` in `build.py`). Holders come from the title notes; the members behind a team

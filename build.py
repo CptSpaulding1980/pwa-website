@@ -3,6 +3,7 @@
 PWA Data Pipeline: Obsidian vault -> static HTML in docs/.
 Generates complete HTML — no Eleventy needed at runtime.
 """
+import belts
 from html import escape as html_escape
 import os, re, yaml, shutil, json
 from pathlib import Path
@@ -116,8 +117,9 @@ def repair_source_html(body, prefix=PREFIX):
 
 
 def html_page(title, body, prefix=PREFIX, **shell):
+    from belts import decorate
     from presentation import page
-    return page(title, repair_source_html(body, prefix), prefix, **shell)
+    return page(title, decorate(repair_source_html(body, prefix), prefix), prefix, **shell)
 
 def breadcrumb(parent_title, parent_url, current_title, prefix=PREFIX):
     if parent_url:
@@ -479,7 +481,12 @@ def process_championships(events):
 
         html_body = markdown_to_html('{}\n{}'.format(breadcrumb('Championships', '/championships/', name), body))
         html_body = fix_image_srcs(html_body)
-        
+        art = re.search(r'<h1>\s*<img\b[^>]*\bsrc="([^"]+)"[^>]*>\s*(.*?)</h1>', html_body)
+        if art:
+            classic = resolve_image_path('/z_Images/Championships/' + belts.CLASSIC_IMAGE) if name == belts.WORLD else ''
+            html_body = html_body.replace(art[0], '<h1>{}</h1>\n{}'.format(art[2], belts.showcase(name, art[1], classic)), 1)
+        html_body = belts.reign_icons(html_body, name)
+
         if stats_html:
             # Insert stats after <ul> that follows "Current Champion" block
             html_body = re.sub(
@@ -563,9 +570,8 @@ def markdown_to_html(text):
     return '\n'.join(result)
 
 
-# Belt icons (small crops of the title art) live in assets/belts/ and are copied to docs/img/belts/.
-BELT_ICONS = {'PWA World Heavyweight Championship': 'world', 'PWA International Championship': 'international',
-              'PWA Junior Heavyweight Championship': 'junior', 'PWA World Tag Team Championship': 'tag-team'}
+# Belt icons (small copies of the title art) live in assets/belts/ and are copied to docs/img/belts/. All titles: belts.py.
+BELT_ICONS = {title: icon for title, icon in belts.ICONS.items() if title.startswith('PWA ')}
 
 
 def current_champions(vault=None):
@@ -606,8 +612,8 @@ def render_belts(titles, prefix=PREFIX):
 def pwi_name(cell, champions):
     """Current champions get their belts in place of the note's generic trophy."""
     slug = re.search(r'/wrestlers/([^/"]+)/', cell)
-    belts = render_belts(champions.get(slug.group(1))) if slug else ''
-    return cell.replace('🏆', '').rstrip() + belts if belts else cell
+    icons = render_belts(champions.get(slug.group(1))) if slug else ''
+    return cell.replace('🏆', '').rstrip() + icons if icons else cell
 
 
 def parse_pwi_tables(body):
@@ -731,8 +737,8 @@ def generate_index_pages(events, wrestlers, champs):
         for w in groups[letter]:
             card = '<a href="{p}/wrestlers/{s}/" class="wrestler-card">{n}</a>'.format(
                 p=PREFIX, s=w['slug'], n=w['name'])
-            belts = render_belts(champions.get(w['slug']))
-            body += ('<div class="champion-entry">' + card + belts + '</div>' if belts else card) + '\n'
+            icons = render_belts(champions.get(w['slug']))
+            body += ('<div class="champion-entry">' + card + icons + '</div>' if icons else card) + '\n'
         body += '</div>\n'
     (DOCS / "wrestlers" / "index.html").write_text(html_page('Wrestler Index', body), encoding='utf-8')
 
@@ -788,7 +794,7 @@ def publish_styles():
 def publish_belts():
     target = DOCS / 'img' / 'belts'
     target.mkdir(parents=True, exist_ok=True)
-    for icon in BELT_ICONS.values():
+    for icon in belts.FILES:
         shutil.copy2(REPO / 'assets' / 'belts' / (icon + '.png'), target / (icon + '.png'))
 
 
