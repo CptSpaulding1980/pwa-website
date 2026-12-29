@@ -90,7 +90,6 @@ def collect(vault, events, records, leagues, site):
             source=origin.get(key, 'history'), date=e['date'], title=squash(e['title']), url='{}/events/{}/'.format(site.prefix, e['slug']),
             venue='' if e['venue'] == 'Unknown' else e['venue'] or '', location=e.get('location') or '', matches=e['match_count'],
             rating=average([r['rating'] for r in card if r.get('kind', 'match') == 'match']),
-            main=plain(card[-1]['name']) if card else '',
             championship=any(str(r.get('IsChampionship')) == 'True' for r in rows),
             search=[plain(r['name']) for r in card] + [str(r.get('Teilnehmer') or '') for r in rows]))
     known = {(e['date'], e['title']) for e in events}
@@ -104,7 +103,7 @@ def collect(vault, events, records, leagues, site):
             shows.append(dict(
                 source=l['slug'], date=e['date'], title=squash(e['name']), url=site.event_url(l, e), venue=e['venue'], location=e['location'],
                 matches=len(e['matches']), rating=average([m['rating'] for m in e['matches']]),
-                main=e['matches'][-1]['name'] if e['matches'] else '', championship=any(m['title'] for m in e['matches']),
+                championship=any(m['title'] for m in e['matches']),
                 search=[l['name']] + [x for m in e['matches'] for x in [m['name']] + m['participants']]))
     # stabil: bei gleichem Datum bleibt die spätere Show der Quelle oben
     return sorted(reversed(shows), key=lambda s: s['date'], reverse=True)
@@ -141,17 +140,16 @@ def render(shows, leagues, logo, prefix, script):
     rows = []
     for s in shows:
         place = ', '.join(dict.fromkeys(p for p in (s['venue'], s['location']) if p))
-        rating = '<span class="stars">{}</span><small>Ø {:.1f}</small>'.format(stars(s['rating']), s['rating']).replace('.', ',') if s['rating'] else '<small>ohne Wertung</small>'
+        rating = '<span class="stars">{}</span><b>{:.1f}</b>'.format(stars(s['rating']), s['rating']).replace('.', ',') if s['rating'] else '<b>–</b>'
         text = fold(' '.join([s['date'], german(s['date']), s['title'], labels[s['source']], place] + s['search']))
         text = ' '.join(dict.fromkeys(re.split(r'[\s,]+', text)))  # jedes Wort nur einmal, die Suche prüft Wort für Wort
         rows.append('<a class="event-link" href="{url}" data-liga="{source}" data-date="{date}" data-rating="{rate}" data-matches="{n}" data-titel="{t}" data-reihe="{r}" data-text="{x}">'
-                    '<time class="event-date" datetime="{date}">{day}</time>{img}<span class="event-title">{title}<small>{meta}</small>{main}</span>'
+                    '<time class="event-date" datetime="{date}">{day}</time>{img}<span class="event-title">{title}</span><span class="event-venue">{place}</span>'
                     '<span class="event-count">{count}</span><span class="event-rating">{rating}</span></a>'.format(
                         url=escape(s['url']), source=s['source'], date=s['date'], rate='{:.2f}'.format(s['rating']) if s['rating'] else '', n=s['matches'], t=int(s['championship']),
                         r=escape(series(s['title'])), x=escape(text), day=german(s['date']),
-                        img='<img src="{}" alt="" width="44" height="44" loading="lazy">'.format(images[s['source']]) if images[s['source']] else '<span></span>',
-                        title=escape(s['title'], False), meta=' · '.join(escape(x, False) for x in (labels[s['source']], place) if x),
-                        main='<small class="event-main">{}</small>'.format(escape(s['main'], False)) if s['main'] else '',
+                        img='<img src="{0}" alt="{1}" title="{1}" width="28" height="28" loading="lazy">'.format(images[s['source']], escape(labels[s['source']])) if images[s['source']] else '<span class="event-league">{}</span>'.format(escape(labels[s['source']], False)),
+                        title=escape(s['title'], False), place=escape(place, False),
                         count=number(s['matches'], 'Match', 'Matches'), rating=rating))
     return ('<nav class="breadcrumb">\n  <a href="{p}/">Home</a> › Events\n</nav>\n<h1>Alle Events</h1>\n'
             '<p class="archive-lead">Jede Show aus PWA, PWA History, PWA Classic und den Ligen daneben. Die Kartenbewertung ist der Durchschnitt aller Matchratings einer Show.</p>\n'

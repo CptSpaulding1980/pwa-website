@@ -167,18 +167,21 @@ h1 img{display:block;width:min(360px,100%);max-height:180px;object-fit:contain;m
 .archive-fields button{justify-self:end;min-height:44px;padding:8px 18px;border:0;background:var(--navy);color:var(--paper);font:bold .92rem Arial,sans-serif;cursor:pointer}
 .archive-fields button:hover{background:var(--red)}
 .archive-count{font-weight:bold;border-bottom:4px solid var(--navy);padding-bottom:10px;margin-bottom:0}
-.event-archive .event-link{grid-template-columns:92px 44px minmax(0,1fr) 90px 120px}
+.event-archive .event-link{grid-template-columns:84px 28px minmax(0,3fr) minmax(0,2fr) 82px 128px;gap:12px;padding:5px 0;line-height:1.3}
 .event-archive .event-link[hidden]{display:none}
-.event-archive img{display:block;width:44px;height:44px;object-fit:contain}
+.event-archive img{display:block;width:28px;height:28px;object-fit:contain}
+.event-archive .event-title{font-size:1rem}
+.event-archive .event-venue{text-align:left}
+.event-archive :is(.event-date,.event-venue,.event-count){font-size:.88rem}
+.event-league{font-size:.7rem;font-weight:bold}
 /* The CWC logo is white and needs a dark ground */
 .event-link[data-liga=cwc] img,.archive-chip input[value=cwc]+img{background:var(--navy);padding:2px}
-.event-main{color:var(--navy)!important}
-.event-rating{text-align:right;line-height:1.35}
-.event-rating .stars{display:block;white-space:nowrap}
-.event-rating small{color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
+.event-rating{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;white-space:nowrap;font-size:.88rem;font-variant-numeric:tabular-nums}
+.event-rating .stars{letter-spacing:0}
+.event-rating b{min-width:2.8em;text-align:right}
 .event-archive.is-ranked{counter-reset:rank}
 .is-ranked .event-link{counter-increment:rank}
-.is-ranked .event-date::before{content:counter(rank) ".";display:block;color:var(--red);font:1.5rem/1.2 var(--display)}
+.is-ranked .event-title::before{content:counter(rank) ". ";color:var(--red)}
 
 /* Other Leagues. Every league page sets its own --league-* values in leagues/<slug>/style.css. */
 .page-other-leagues{--league-bg:var(--navy);--league-ink:var(--paper);--league-accent:var(--red);--league-highlight:var(--gold)}
@@ -265,6 +268,14 @@ td:has(a){min-width:140px}
   .latest-panel .event-link{grid-template-columns:74px minmax(0,1fr) 92px;gap:8px}
 }
 @media(max-width:960px){
+  /* Event archive in two lines: title, then date, matches, venue and rating */
+  .event-archive .event-link{grid-template-columns:28px auto auto minmax(0,1fr) auto;gap:1px 12px;padding:6px 0}
+  .event-archive :is(img,.event-league){grid-column:1;grid-row:1/3}
+  .event-archive .event-title{grid-column:2/-1;grid-row:1}
+  .event-archive .event-date{grid-column:2;grid-row:2}
+  .event-archive .event-count{grid-column:3;grid-row:2}
+  .event-archive .event-venue{grid-column:4;grid-row:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .event-archive .event-rating{grid-column:5;grid-row:2}
   body{display:block}
   .brand-lockup{justify-content:center}
   .top-nav{padding:0 var(--gutter)}
@@ -297,14 +308,8 @@ td:has(a){min-width:140px}
   .stats-strip a:last-child{display:none}
   .event-link,.latest-panel .event-link{grid-template-columns:1fr auto;gap:4px 10px}
   .event-title{grid-column:1/-1;grid-row:2}
-  .event-archive .event-link{grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px}
-  .event-archive .event-date{grid-column:1/3}
-  .event-archive img,.event-archive .event-link>span:empty{grid-column:1;grid-row:2;align-self:start}
-  .event-archive .event-title{grid-column:2/-1}
-  .event-archive .event-count{grid-column:2;grid-row:3;text-align:left}
-  .event-archive .event-rating{grid-column:3;grid-row:3}
-  .event-archive .event-rating :is(.stars,small){display:inline;margin-left:6px}
-  .is-ranked .event-date::before{display:inline;margin-right:8px}
+  .event-archive .event-title{font-size:.95rem}
+  .event-archive .event-venue{display:none}
   .archive-filter{padding:14px}
   .archive-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
   .archive-fields .archive-search{grid-column:1/-1}
